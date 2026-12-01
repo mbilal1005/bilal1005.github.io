@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>News RAG app · Bilal Hussain</title>
-<meta name="description" content="A FastAPI service that answers questions about today's news with links to the sources.">
+<meta name="description" content="An AI news overview: summaries, categories and questions about today's news, with links to the sources.">
 <meta name="theme-color" content="#1F4B8E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +28,7 @@
   <header class="page-head">
     <h1>News RAG app</h1>
     <p class="context">Personal project</p>
-    <p class="lede">Ask a question about today's news and get an answer built only from real articles, with links to where each part came from.</p>
+    <p class="lede">An AI news overview. It collects the latest articles, writes a short summary and picks a category for each one, and lets you ask questions about the news. Every summary and answer links back to the original article.</p>
     <div class="facts">
       <div><span>Built with</span><strong>Python, FastAPI, LangChain, FAISS, PostgreSQL, Docker</strong></div>
       <div><span>Code</span><strong><a href="https://github.com/mbilal1005/News-rag-app">GitHub</a></strong></div>
@@ -43,8 +43,9 @@
   <section aria-labelledby="how-h">
     <h2 id="how-h">How it works</h2>
     <ol class="flow">
-      <li><strong>Fetch.</strong> Pulls the latest world news from the BBC and New York Times RSS feeds and stores each article in PostgreSQL. Duplicates are skipped by URL.</li>
-      <li><strong>Index.</strong> Splits the articles into small chunks, turns them into embeddings with OpenAI and puts them in a FAISS index for fast similarity search.</li>
+      <li><strong>Fetch.</strong> Pulls the latest world news from the BBC and New York Times RSS feeds. Articles already in the database are skipped, so only new ones cost API calls.</li>
+      <li><strong>Summarize and sort.</strong> For each new article the model writes a two-sentence summary and picks one of ten categories, like Politics, Technology or Climate. Everything is stored in PostgreSQL with the link to the source.</li>
+      <li><strong>Index.</strong> Splits the articles into small chunks and turns them into embeddings with OpenAI. The embeddings are stored in PostgreSQL and loaded into FAISS for fast similarity search, so restarting doesn't mean paying for them again.</li>
       <li><strong>Answer.</strong> A question is matched against the index, the four closest chunks are sent to the model, and the answer comes back with the source URLs.</li>
     </ol>
   </section>
@@ -55,9 +56,10 @@
       <table>
         <thead><tr><th>Endpoint</th><th>What it does</th></tr></thead>
         <tbody>
-          <tr><td><code>GET /articles</code></td><td>Lists the stored articles</td></tr>
+          <tr><td><code>GET /articles</code></td><td>Latest articles with summary, category and link. Filter with <code>?category=Climate</code></td></tr>
+          <tr><td><code>GET /categories</code></td><td>Number of articles per category</td></tr>
           <tr><td><code>POST /ask</code></td><td>Answers a question about the news</td></tr>
-          <tr><td><code>POST /refresh</code></td><td>Fetches new articles and rebuilds the index</td></tr>
+          <tr><td><code>POST /refresh</code></td><td>Fetches, summarizes and indexes new articles</td></tr>
         </tbody>
       </table>
     </div>
