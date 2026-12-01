@@ -70,7 +70,7 @@
   </section>
 
   <section aria-labelledby="built-h">
-    <h2 id="built-h">What I built</h2>
+    <h2 id="built-h">What we built</h2>
     <ol class="flow">
       <li><strong>Filter.</strong> Keep vegetation fires only and drop low-confidence detections. Newer near-real-time files have no fire type, so known static sources like industry are masked out by location.</li>
       <li><strong>Aggregate.</strong> Count hotspots per 0.5° cell, month and sensor. Over 10 million detections end up as a few hundred kB the app can load instantly.</li>
@@ -86,7 +86,7 @@
 
   <section aria-labelledby="valid-h">
     <h2 id="valid-h">Checking that it works</h2>
-    <p>The conversion is only useful if it holds on data it hasn't seen. I tested three models by leaving one year out at a time and predicting it, and by fitting on 2018–2022 and predicting 2023–2025.</p>
+    <p>The conversion is only useful if it holds on data it hasn't seen. We tested three models by leaving one year out at a time and predicting it, and by fitting on 2018–2022 and predicting 2023–2025.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Model</th><th class="num">Monthly error, average over regions</th></tr></thead>
@@ -98,8 +98,8 @@
       </table>
     </div>
     <p>On larger areas the error drops to around 7% a month for both the USA and Europe. Map squares in tiles that tested poorly are left blank instead of shown with false confidence.</p>
-    <h3>A result I left out</h3>
-    <p>I also tested whether a machine learning model (gradient boosting) could forecast the next one to three months better than just using the normal for that month. It couldn't. The simple seasonal baseline was as good or better at every horizon in both regions, so the app shows no forecast.</p>
+    <h3>A result we left out</h3>
+    <p>We also tested whether a machine learning model (gradient boosting) could forecast the next one to three months better than just using the normal for that month. It couldn't. The simple seasonal baseline was as good or better at every horizon in both regions, so the app shows no forecast.</p>
   </section>
 
   <section aria-labelledby="limits-h">
