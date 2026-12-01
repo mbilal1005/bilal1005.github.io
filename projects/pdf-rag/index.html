@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF RAG app · Bilal Hussain</title>
+<meta name="description" content="Ask questions about a PDF and get answers with page numbers.">
+<meta name="theme-color" content="#1F4B8E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="mark" href="../../" aria-label="Bilal Hussain, home">BH</a>
+  <ul>
+    <li><a href="../../#projects">Projects</a></li>
+    <li><a href="../../#work">Work</a></li>
+    <li><a href="../../cv.pdf">CV</a></li>
+    <li><a href="../../#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main class="wrap">
+  <a class="back" href="../../#projects">All projects</a>
+
+  <header class="page-head">
+    <h1>PDF RAG app</h1>
+    <p class="context">Personal project</p>
+    <p class="lede">Ask a question about a long PDF, like a report, a manual or a set of rules, and get an answer with the page numbers it came from.</p>
+    <div class="facts">
+      <div><span>Built with</span><strong>Python, LangChain, OpenAI API, FAISS, PyPDF</strong></div>
+      <div><span>Code</span><strong><a href="https://github.com/mbilal1005/pdf-rag-app">GitHub</a></strong></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="why-h">
+    <h2 id="why-h">The idea</h2>
+    <p>Most documents are too long to paste into a language model. This app only sends the parts that matter, so answers stay grounded in the document and you can look up the pages yourself.</p>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="flow">
+      <li><strong>Split.</strong> The PDF is read page by page and split into chunks of 500 characters that overlap a little so sentences aren't cut in half.</li>
+      <li><strong>Index.</strong> Each chunk becomes an embedding and goes into a local FAISS index.</li>
+      <li><strong>Answer.</strong> Your question pulls out the four most relevant chunks, and the model answers from those, listing the pages it used.</li>
+    </ol>
+<pre>$ python main.py report.pdf
+Your question: What is the main topic of this document?
+Answer: ...
+
+Sources used: 4 chunk(s)
+  [1] Page 2: ...
+  [2] Page 5: ...</pre>
+  </section>
+
+  <section aria-labelledby="run-h">
+    <h2 id="run-h">Run it yourself</h2>
+    <p>It runs in the terminal with your own OpenAI key, so there's no public demo.</p>
+<pre>git clone https://github.com/mbilal1005/pdf-rag-app
+cd pdf-rag-app
+pip install -r requirements.txt
+export OPENAI_API_KEY="sk-..."
+python main.py path/to/your.pdf</pre>
+  </section>
+
+  <div class="next">
+    <a href="../news-rag/">Previous: News RAG app</a>
+    <a href="../../#projects">All projects</a>
+  </div>
+</main>
+</body>
+</html>

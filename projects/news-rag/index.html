@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News RAG app · Bilal Hussain</title>
+<meta name="description" content="A FastAPI service that answers questions about today's news with links to the sources.">
+<meta name="theme-color" content="#1F4B8E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<nav aria-label="Main">
+  <a class="mark" href="../../" aria-label="Bilal Hussain, home">BH</a>
+  <ul>
+    <li><a href="../../#projects">Projects</a></li>
+    <li><a href="../../#work">Work</a></li>
+    <li><a href="../../cv.pdf">CV</a></li>
+    <li><a href="../../#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main class="wrap">
+  <a class="back" href="../../#projects">All projects</a>
+
+  <header class="page-head">
+    <h1>News RAG app</h1>
+    <p class="context">Personal project</p>
+    <p class="lede">Ask a question about today's news and get an answer built only from real articles, with links to where each part came from.</p>
+    <div class="facts">
+      <div><span>Built with</span><strong>Python, FastAPI, LangChain, FAISS, PostgreSQL, Docker</strong></div>
+      <div><span>Code</span><strong><a href="https://github.com/mbilal1005/News-rag-app">GitHub</a></strong></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="why-h">
+    <h2 id="why-h">Why RAG</h2>
+    <p>A language model on its own doesn't know what happened today, and it can make things up. RAG, short for retrieval-augmented generation, fixes that by first finding relevant text and then asking the model to answer from that text only. The sources come back with the answer, so you can check them.</p>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="flow">
+      <li><strong>Fetch.</strong> Pulls the latest world news from the BBC and New York Times RSS feeds and stores each article in PostgreSQL. Duplicates are skipped by URL.</li>
+      <li><strong>Index.</strong> Splits the articles into small chunks, turns them into embeddings with OpenAI and puts them in a FAISS index for fast similarity search.</li>
+      <li><strong>Answer.</strong> A question is matched against the index, the four closest chunks are sent to the model, and the answer comes back with the source URLs.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="api-h">
+    <h2 id="api-h">The API</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Endpoint</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /articles</code></td><td>Lists the stored articles</td></tr>
+          <tr><td><code>POST /ask</code></td><td>Answers a question about the news</td></tr>
+          <tr><td><code>POST /refresh</code></td><td>Fetches new articles and rebuilds the index</td></tr>
+        </tbody>
+      </table>
+    </div>
+<pre>curl -X POST http://localhost:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What is happening in Ukraine?"}'</pre>
+  </section>
+
+  <section aria-labelledby="run-h">
+    <h2 id="run-h">Run it yourself</h2>
+    <p>There's no public demo, because every question costs money on the OpenAI API. With Docker and your own key it starts with one command, and Docker Compose sets up the database too.</p>
+<pre>git clone https://github.com/mbilal1005/News-rag-app
+cd News-rag-app
+export OPENAI_API_KEY="sk-..."
+docker compose up --build</pre>
+  </section>
+
+  <div class="next">
+    <a href="../aeroscript/">Previous: AeroScript</a>
+    <a href="../pdf-rag/">Next: PDF RAG app</a>
+  </div>
+</main>
+</body>
+</html>
