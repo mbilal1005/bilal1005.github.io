@@ -43,8 +43,8 @@
 
   <header class="page-head">
     <h1>AeroScript</h1>
-    <p class="context">Course project in programming language design, University of Oslo</p>
-    <p class="lede">A small programming language for drone flight missions. You write a mission in plain commands, and AeroScript reads it, checks the structure and runs it step by step.</p>
+    <p class="context">Started as a course project in programming language design at the University of Oslo. The static analysis was added after the course.</p>
+    <p class="lede">A small programming language for drone flight missions. You write a mission in plain commands, and AeroScript reads it, checks it for mistakes before anything flies, and then runs it step by step.</p>
     <div class="facts">
       <div><span>Built with</span><strong>Java, ANTLR 4, Gradle, JUnit 5</strong></div>
       <div><span>Code</span><strong><a href="https://github.com/mbilal1005/Aeroscript_">GitHub</a></strong></div>
@@ -53,7 +53,7 @@
 
   <section aria-labelledby="try-h">
     <h2 id="try-h">Try it</h2>
-    <p>Edit the mission and press Run. The output is what the interpreter prints, and the map shows the points the drone moves to.</p>
+    <p>Edit the mission and press Run. Mistakes are caught before the mission runs. Try removing <code>TAKEOFF</code> or dividing by zero. The map shows the points the drone moves to.</p>
     <div class="play">
       <div>
         <label for="src">Mission</label>
@@ -86,9 +86,10 @@ LAND</textarea>
     <ol class="flow">
       <li><strong>Lexer.</strong> Splits the text into tokens like <code>MOVE</code>, <code>(</code>, <code>40</code> and names.</li>
       <li><strong>Parser.</strong> Checks the tokens against the grammar and builds a tree of the program. A missing bracket stops here with an error.</li>
-      <li><strong>Interpreter.</strong> Walks the tree, keeps track of variables, evaluates the maths and runs each instruction in order.</li>
+      <li><strong>Static analysis.</strong> Checks the mission before it runs. It catches variables used before they exist, moving before <code>TAKEOFF</code> or after <code>LAND</code>, division by zero, backwards <code>RANDOM</code> ranges and zero or negative speeds. Values that don't depend on <code>RANDOM</code> are worked out ahead of time, so <code>LET z = 1 - 1</code> followed by <code>10 / z</code> is caught too.</li>
+      <li><strong>Interpreter.</strong> Walks the tree, keeps track of variables, evaluates the maths and runs each instruction in order. It only runs if the analysis found no errors.</li>
     </ol>
-    <p>The grammar is written in ANTLR, which generates the lexer and parser from it. The interpreter is a visitor in Java, and JUnit tests cover parsing, expressions, the interpreter and error handling.</p>
+    <p>The grammar is written in ANTLR, which generates the lexer and parser from it. The interpreter is a visitor in Java, and JUnit tests cover parsing, expressions, the static analysis, the interpreter and error handling.</p>
   </section>
 
   <section aria-labelledby="lang-h">
@@ -99,7 +100,7 @@ LAND</textarea>
         <tbody>
           <tr><td><code>TAKEOFF</code></td><td>Launch the drone</td></tr>
           <tr><td><code>LAND</code></td><td>Land the drone</td></tr>
-          <tr><td><code>MOVE TO (x, y)</code></td><td>Fly to a point, with optional <code>SPEED</code> and <code>TIME</code></td></tr>
+          <tr><td><code>MOVE TO (x, y)</code></td><td>Fly to a point, with optional <code>SPEED</code> and <code>TIME</code>. <code>MOVE TO POINT (x, y)</code> also works</td></tr>
           <tr><td><code>WAIT n</code></td><td>Hold position, with optional <code>TIME</code></td></tr>
           <tr><td><code>LET name = …</code></td><td>Store a value in a variable</td></tr>
         </tbody>
@@ -190,7 +191,7 @@ LAND</textarea>
     while (peek().t !== "EOF") {
       const k = peek();
       if (k.t === "MOVE") {
-        p++; eat("TO"); const pt = point();
+        p++; eat("TO"); if (peek().t === "POINT") p++; const pt = point();
         const s = { kind: "move", pt, line: k.line };
         if (peek().t === "SPEED") { p++; s.speed = expr(); }
         if (peek().t === "TIME") { p++; s.time = expr(); }
@@ -202,12 +203,72 @@ LAND</textarea>
       } else if (k.t === "LET") {
         p++; const name = eat("ID").v; eat("="); prog.push({ kind: "let", name, e: expr(), line: k.line });
       } else if (k.t === "TAKEOFF" || k.t === "LAND") {
-        p++; prog.push({ kind: k.t });
+        p++; prog.push({ kind: k.t, line: k.line });
       } else {
         throw err(k.line, "expected a statement but found " + (k.v ?? k.t));
       }
     }
     return prog;
+  }
+
+  function analyze(prog) {
+    const diags = [], vars = {}, unused = {};
+    let airborne = false, lastLine = 1;
+    const error = (l, m) => diags.push({ err: true, text: "error on line " + l + ": " + m });
+    const warn = (l, m) => diags.push({ err: false, text: "warning on line " + l + ": " + m });
+    const fmt = (v) => String(v);
+    // returns the value when it is known before running, otherwise null
+    const ev = (e, line) => {
+      if ("num" in e) return e.num;
+      if ("id" in e) {
+        if (!(e.id in vars)) { error(e.line, "variable '" + e.id + "' is used before it is defined with LET"); return null; }
+        delete unused[e.id];
+        return vars[e.id];
+      }
+      if ("neg" in e) { const v = ev(e.neg, line); return v === null ? null : -v; }
+      if ("rnd" in e) {
+        if (e.rnd) {
+          const lo = ev(e.rnd[0], line), hi = ev(e.rnd[1], line);
+          if (lo !== null && hi !== null && lo > hi) error(line, "RANDOM range is backwards, [" + fmt(lo) + ", " + fmt(hi) + "] has the low value last");
+        }
+        return null;
+      }
+      if ("pointUsed" in e) { error(e.pointUsed, "POINT used where a number was expected"); return null; }
+      const l = ev(e.l, line), r = ev(e.r, line);
+      if (e.op === "/" && r === 0) { error(line, "division by zero"); return null; }
+      if (l === null || r === null) return null;
+      return e.op === "+" ? l + r : e.op === "-" ? l - r : e.op === "*" ? l * r : l / r;
+    };
+    const positive = (e, what, line) => {
+      const v = ev(e, line);
+      if (v !== null && v <= 0) error(line, what + " must be greater than 0 (got " + fmt(v) + ")");
+    };
+    for (const s of prog) {
+      lastLine = s.line;
+      if (s.kind === "let") {
+        const v = ev(s.e, s.line);
+        if (s.name in vars) warn(s.line, "variable '" + s.name + "' is defined again, the old value is replaced");
+        vars[s.name] = v; unused[s.name] = s.line;
+      } else if (s.kind === "move") {
+        if (!airborne) error(s.line, "MOVE while the drone is on the ground, use TAKEOFF first");
+        ev(s.pt[0], s.line); ev(s.pt[1], s.line);
+        if (s.speed) positive(s.speed, "SPEED", s.line);
+        if (s.time) positive(s.time, "TIME", s.line);
+      } else if (s.kind === "wait") {
+        const d = ev(s.d, s.line);
+        if (d !== null && d < 0) error(s.line, "WAIT cannot be negative (got " + fmt(d) + ")");
+        if (s.time) positive(s.time, "TIME", s.line);
+      } else if (s.kind === "TAKEOFF") {
+        if (airborne) error(s.line, "TAKEOFF while the drone is already in the air");
+        airborne = true;
+      } else {
+        if (!airborne) error(s.line, "LAND while the drone is already on the ground");
+        airborne = false;
+      }
+    }
+    if (airborne) warn(lastLine, "the mission ends with the drone still in the air, add LAND at the end");
+    for (const [name, line] of Object.entries(unused)) warn(line, "variable '" + name + "' is never used");
+    return diags;
   }
 
   function run(prog) {
@@ -265,13 +326,21 @@ LAND</textarea>
   function go() {
     const outEl = document.getElementById("output");
     try {
-      const r = run(parse(lex(document.getElementById("src").value)));
+      const prog = parse(lex(document.getElementById("src").value));
+      const diags = analyze(prog);
+      const notes = diags.map(d => d.text);
+      if (diags.some(d => d.err)) {
+        outEl.className = "err";
+        outEl.textContent = notes.join("\n") + "\n\nMission not run because of the errors above.";
+        return;
+      }
+      const r = run(prog);
       outEl.className = "";
-      outEl.textContent = r.out.join("\n") || "(nothing to run)";
+      outEl.textContent = (notes.length ? notes.join("\n") + "\n\n" : "") + (r.out.join("\n") || "(nothing to run)");
       draw(r.pts);
     } catch (e) {
       outEl.className = "err";
-      outEl.textContent = e.aero ? "Error on " + e.message : "Error: " + e.message;
+      outEl.textContent = e.aero ? "syntax error on " + e.message : "Error: " + e.message;
     }
   }
 
