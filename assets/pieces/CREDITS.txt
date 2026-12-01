@@ -1,0 +1,1 @@
+Chess pieces: "cburnett" set by Colin M.L. Burnett, CC BY-SA 3.0 / GPL, as used by Lichess.

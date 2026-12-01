@@ -1,0 +1,92 @@
+---
+layout: default
+title: Projects
+description: Things Bilal has built, from a NASA hackathon entry to a small programming language for drones.
+---
+<main class="wrap">
+  <header class="page-head">
+    <h1>Projects</h1>
+    <p class="intro">Click a project to read more about it.</p>
+  </header>
+
+  <details class="proj" id="fireseason">
+    <summary>
+      <h3>FireSeason</h3>
+      <p class="context">NASA Space Apps Challenge 2026, Oslo</p>
+      <p class="pitch">Makes 25 years of NASA wildfire data comparable, so you can tell whether a fire season is actually unusual.</p>
+      <ul class="tags" aria-label="Tech"><li>Python</li><li>pandas</li><li>JavaScript</li><li>Leaflet</li></ul>
+    </summary>
+    <div class="more">
+      <p>Two NASA satellites track wildfires, but the newer one (VIIRS) sees far more small fires than the older one (MODIS). If you just glue their records together, it looks like fires exploded after 2018. FireSeason corrects for the switch.</p>
+      <div class="compare" role="group" aria-label="Greece, fires per year 2019 to 2025 compared with 2001 to 2017">
+        <div><strong>2.94×</strong><span>Greece after 2018, records glued together</span></div>
+        <div><strong>0.85×</strong><span>Greece after 2018, corrected</span></div>
+      </div>
+      <p>We built the pipeline over 10 million fire detections and fitted and validated a correction for each region. The app runs right here on the site, with a season check, a map of where it's unusual and a year-by-month calendar.</p>
+      <div class="btn-row">
+        <a class="btn primary" href="/projects/fireseason/app/">Open the app</a>
+        <a class="btn" href="/projects/fireseason/">How it works</a>
+        <a class="btn" href="https://github.com/mbilal1005/FireSeason-Nasa-Hackathon">Code</a>
+      </div>
+    </div>
+  </details>
+
+  <details class="proj" id="aeroscript">
+    <summary>
+      <h3>AeroScript</h3>
+      <p class="context">Programming language for drone flights</p>
+      <p class="pitch">A small language with its own grammar, static analysis that catches mistakes before takeoff, and an interpreter.</p>
+      <ul class="tags" aria-label="Tech"><li>Java</li><li>ANTLR4</li><li>Gradle</li></ul>
+    </summary>
+    <div class="more">
+      <p>You write a flight mission in AeroScript and the interpreter flies it in a simulation. Before anything runs, the static analysis checks the program for things like flying below ground, dividing by zero or ending the mission with the drone still in the air.</p>
+      <p>There is a version running in the browser where you can write a mission and see what the checks catch.</p>
+      <div class="btn-row">
+        <a class="btn primary" href="/projects/aeroscript/">Read more and try it</a>
+        <a class="btn" href="https://github.com/mbilal1005/Aeroscript_">Code</a>
+      </div>
+    </div>
+  </details>
+
+  <details class="proj" id="news-rag">
+    <summary>
+      <h3>News RAG app</h3>
+      <p class="context">News summaries you can ask questions</p>
+      <p class="pitch">Collects news from RSS feeds, summarises and sorts each article, and answers questions with links to the sources.</p>
+      <ul class="tags" aria-label="Tech"><li>Python</li><li>FastAPI</li><li>LangChain</li><li>FAISS</li><li>PostgreSQL</li><li>Docker</li></ul>
+    </summary>
+    <div class="more">
+      <p>New articles from the BBC and New York Times get a two-sentence summary and one of ten categories. Questions are matched against the articles with semantic search, and every answer comes back with the URLs it is based on, so you can check it.</p>
+      <div class="btn-row">
+        <a class="btn primary" href="/projects/news-rag/">Read more</a>
+        <a class="btn" href="https://github.com/mbilal1005/News-rag-app">Code</a>
+      </div>
+    </div>
+  </details>
+
+  <details class="proj" id="pdf-rag">
+    <summary>
+      <h3>PDF RAG app</h3>
+      <p class="context">Ask a PDF a question</p>
+      <p class="pitch">Give it a report or a manual, ask a question and get an answer with the page numbers it came from.</p>
+      <ul class="tags" aria-label="Tech"><li>Python</li><li>LangChain</li><li>OpenAI API</li><li>FAISS</li></ul>
+    </summary>
+    <div class="more">
+      <p>The PDF is split into chunks, turned into embeddings and indexed with FAISS. A question pulls out the closest chunks, and the model answers from those only, with page references.</p>
+      <div class="btn-row">
+        <a class="btn primary" href="/projects/pdf-rag/">Read more</a>
+        <a class="btn" href="https://github.com/mbilal1005/pdf-rag-app">Code</a>
+      </div>
+    </div>
+  </details>
+
+  <p class="side-note">Older stuff like a chess game, Tetris and Game of Life is on <a href="https://github.com/mbilal1005">my GitHub</a>.</p>
+</main>
+<script>
+  // open the project named in the address, e.g. /projects/?open=aeroscript
+  (function () {
+    var id = new URLSearchParams(location.search).get("open");
+    var el = id && document.getElementById(id);
+    if (el && el.tagName === "DETAILS") el.open = true;
+  })();
+</script>

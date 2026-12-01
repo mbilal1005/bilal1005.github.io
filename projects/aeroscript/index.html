@@ -1,15 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AeroScript · Bilal Hussain</title>
-<meta name="description" content="AeroScript: a small programming language for drone flight missions, with lexer, parser and interpreter built in Java and ANTLR.">
-<meta name="theme-color" content="#1F4B8E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Permanent+Marker&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/site.css">
+---
+layout: project
+title: AeroScript
+description: "AeroScript: a small programming language for drone flight missions, with lexer, parser and interpreter built in Java and ANTLR."
+---
 <style>
   .play { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 6px; }
   .play label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
@@ -26,21 +19,6 @@
   .map svg { width: 100%; height: auto; display: block; }
   @media (max-width: 820px) { .play { grid-template-columns: 1fr; } .play textarea { min-height: 220px; } }
 </style>
-</head>
-<body>
-<nav aria-label="Main">
-  <a class="mark" href="../../" aria-label="Bilal Hussain, home">BH</a>
-  <ul>
-    <li><a href="../../#projects">Projects</a></li>
-    <li><a href="../../#work">Work</a></li>
-    <li><a href="../../cv.pdf">CV</a></li>
-    <li><a href="../../#contact">Contact</a></li>
-  </ul>
-</nav>
-
-<main class="wrap">
-  <a class="back" href="../../#projects">All projects</a>
-
   <header class="page-head">
     <h1>AeroScript</h1>
     <p class="context">Started as a course project in programming language design at the University of Oslo. The static analysis was added after the course.</p>
@@ -113,8 +91,6 @@ LAND</textarea>
     <a href="../fireseason/">Previous: FireSeason</a>
     <a href="../news-rag/">Next: News RAG app</a>
   </div>
-</main>
-
 <script>
 (function () {
   const EXAMPLE = document.getElementById("src").value;
@@ -350,5 +326,3 @@ LAND</textarea>
   go();
 })();
 </script>
-</body>
-</html>

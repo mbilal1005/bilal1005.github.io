@@ -1,336 +1,43 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bilal Hussain</title>
-<meta name="description" content="Bilal's projects, work and CV. Informatics student at the University of Oslo.">
-<meta name="theme-color" content="#1F4B8E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Permanent+Marker&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --blue: #1F4B8E;
-    --blue-deep: #163766;
-    --tint: #F3F7FE;
-    --soft: #E3ECFA;
-    --ink: #17202E;
-    --muted: #5A6578;
-    --ember: #D9480F;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body {
-    margin: 0;
-    font-family: "DM Sans", system-ui, sans-serif;
-    font-size: 17px; line-height: 1.6; color: var(--ink);
-    background:
-      radial-gradient(900px 500px at 12% -10%, #DCE8FB 0%, transparent 60%),
-      radial-gradient(700px 500px at 100% 20%, #EAF1FD 0%, transparent 60%),
-      var(--tint);
-    background-attachment: fixed;
-  }
-  a { color: var(--blue); text-underline-offset: 3px; }
-  a:hover { color: var(--blue-deep); }
-  :focus-visible { outline: 3px solid var(--ember); outline-offset: 3px; border-radius: 4px; }
-
-  /* Nav */
-  nav {
-    max-width: 1040px; margin: 0 auto; padding: 18px 24px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .mark { font-family: "Permanent Marker", cursive; font-size: 26px; color: var(--blue); text-decoration: none; line-height: 1; }
-  nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; flex-wrap: wrap; }
-  nav ul a {
-    display: block; padding: 6px 12px; border-radius: 8px;
-    color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500;
-  }
-  nav ul a:hover { background: var(--soft); color: var(--blue-deep); }
-
-  /* Hero */
-  .hero {
-    max-width: 1040px; margin: 0 auto; padding: 72px 24px 40px;
-    display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center;
-  }
-  .hero h1 {
-    font-family: "Permanent Marker", cursive; font-weight: 400;
-    font-size: clamp(52px, 8vw, 92px); line-height: 1; color: var(--blue);
-    margin: 0 0 24px; transform: rotate(-2deg); transform-origin: left;
-  }
-  .hero p { font-size: 20px; line-height: 1.55; margin: 0 0 14px; max-width: 30em; }
-  .hero .now { font-size: 17px; color: var(--muted); }
-  .portrait { justify-self: center; position: relative; }
-  .portrait img {
-    width: 280px; height: 280px; border-radius: 50%; object-fit: cover; display: block;
-    border: 6px solid #fff; box-shadow: 0 2px 0 var(--soft), 0 18px 40px -18px rgba(31,75,142,.45);
-  }
-  .portrait .note {
-    position: absolute; right: -18px; bottom: 8px;
-    font-family: "Permanent Marker", cursive; font-size: 18px; color: var(--blue);
-    background: #fff; padding: 6px 12px; border-radius: 10px; transform: rotate(4deg);
-    box-shadow: 0 6px 16px -8px rgba(31,75,142,.35);
-  }
-
-  /* Chess counter */
-  .counter {
-    margin: 8px auto 0; width: fit-content; text-align: center;
-    background: rgba(255,255,255,.7); border: 1px solid var(--soft);
-    border-radius: 14px; padding: 14px 26px;
-  }
-  .counter strong { display: block; font-size: 34px; line-height: 1.1; color: var(--blue); font-weight: 700; }
-  .counter span { font-size: 14px; color: var(--muted); }
-  .counter a { color: inherit; }
-
-  /* Content */
-  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
-  section { padding-top: 88px; }
-  h2 { font-size: 30px; line-height: 1.2; margin: 0 0 22px; color: var(--ink); font-weight: 700; letter-spacing: -0.01em; }
-
-  .card {
-    background: #fff; border-radius: 16px; padding: 24px 26px; margin-bottom: 16px;
-    border: 1px solid #E6EDF8;
-  }
-  .card h3 { font-size: 21px; margin: 0 0 2px; line-height: 1.3; }
-  .card h3 a { color: var(--ink); text-decoration: none; }
-  .card h3 a:hover { color: var(--blue); text-decoration: underline; }
-  .card .context { color: var(--muted); font-size: 15px; margin: 0 0 10px; }
-  .card p { margin: 0 0 12px; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
-  .tags li { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--tint); color: var(--blue-deep); }
-
-  .card.fire { border: 2px solid #F6CDB8; }
-  .compare { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 14px; }
-  .compare div { background: #FFF5EF; border-radius: 12px; padding: 10px 16px; flex: 1 1 180px; }
-  .compare div + div { background: var(--tint); }
-  .compare strong { font-size: 28px; line-height: 1.1; display: block; }
-  .compare div:first-child strong { color: var(--ember); }
-  .compare div + div strong { color: var(--blue); }
-  .compare span { font-size: 14px; color: var(--muted); line-height: 1.35; display: block; }
-
-  .side-note { font-size: 15px; color: var(--muted); margin: 6px 4px 0; }
-
-  .timeline { list-style: none; margin: 0; padding: 0; }
-  .timeline li { display: grid; grid-template-columns: 130px 1fr; gap: 4px 20px; padding: 16px 0; border-top: 1px solid var(--soft); }
-  .timeline li:first-child { border-top: 0; padding-top: 0; }
-  .timeline .when { color: var(--muted); font-size: 15px; padding-top: 2px; }
-  .timeline h3 { font-size: 18px; margin: 0; }
-  .timeline p { margin: 4px 0 0; }
-
-  .contact { padding-bottom: 96px; }
-  .contact p { font-size: 19px; margin: 0 0 18px; }
-  .links { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 0; }
-  .links a {
-    display: inline-block; padding: 10px 16px; border-radius: 10px; background: #fff;
-    border: 1px solid #E0E8F6; text-decoration: none; font-weight: 500;
-  }
-  .links a:hover { border-color: var(--blue); }
-  .links .primary a { background: var(--blue); color: #fff; border-color: var(--blue); }
-  .links .primary a:hover { background: var(--blue-deep); }
-
-
-  /* Daily puzzle */
-  .puzzle { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: start; }
-  .puzzle img { width: 260px; height: 260px; border-radius: 10px; display: block; background: var(--soft); }
-  .puzzle h3 { font-size: 21px; margin: 0 0 4px; }
-  .puzzle .to-move { color: var(--muted); margin: 0 0 16px; }
-  .puzzle button {
-    font: inherit; font-weight: 500; font-size: 15px; cursor: pointer;
-    padding: 9px 16px; border-radius: 10px; border: 1px solid #E0E8F6; background: #fff; color: var(--blue);
-  }
-  .puzzle button:hover { border-color: var(--blue); }
-  .puzzle .solution { margin: 14px 0 0; font-weight: 500; }
-  .puzzle .source { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
-  @media (max-width: 820px) { .puzzle { grid-template-columns: 1fr; gap: 18px; } }
-
-  @media (max-width: 820px) {
-    nav { padding: 14px 18px; }
-    nav ul a { padding: 6px 8px; font-size: 14px; }
-    .hero { grid-template-columns: 1fr; padding: 40px 20px 24px; gap: 28px; }
-    .portrait { order: -1; justify-self: start; }
-    .portrait img { width: 150px; height: 150px; border-width: 4px; }
-    .portrait .note { font-size: 15px; right: -70px; bottom: 6px; }
-    .hero p { font-size: 18px; }
-    .wrap { padding: 0 18px; }
-    section { padding-top: 64px; }
-    .card { padding: 20px; }
-    .timeline li { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 420px) {
-    .mark { display: none; }
-  }
-</style>
-</head>
-<body>
-<nav aria-label="Main">
-  <a class="mark" href="#top" aria-label="Bilal Hussain, home">BH</a>
-  <ul>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#work">Work</a></li>
-    <li><a href="cv.pdf">CV</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-</nav>
-
-<header class="hero" id="top">
+---
+layout: default
+scripts:
+  - /assets/js/puzzle.js
+---
+<main>
+<header class="hero">
   <div>
     <h1>Bilal Hussain</h1>
     <p>Hi! I'm a third-year informatics student at UiO, on the Digital Economics and Management track. I like building things that work with real data, and I'm happiest when a project mixes code with a bit of business.</p>
-    <p class="now">Right now I'm looking for a summer internship for 2027 and a part-time job next to my studies. Outside of that I play chess, Counter-Strike and the occasional round of Minecraft with friends.</p>
+    <p class="now">Next to my studies I work as a customs officer at Posten Bring. Outside of that I play chess, Counter-Strike and the occasional round of Minecraft with friends.</p>
+    <div class="btn-row">
+      <a class="btn primary" href="/projects/">See what I've built</a>
+      <a class="btn" href="/cv/">CV</a>
+    </div>
   </div>
   <div class="portrait">
-    <img src="photo.jpg" alt="Bilal Hussain">
+    <img src="/photo.jpg" alt="Bilal Hussain" width="280" height="280">
     <span class="note" aria-hidden="true">hi, that's me</span>
   </div>
 </header>
 
-<div class="counter" id="chess" hidden>
-  <strong id="chess-rating">&nbsp;</strong>
-  <span>my <a href="https://www.chess.com/member/bilalhussain05">rapid rating on Chess.com</a>, still climbing</span>
-</div>
-
-<main class="wrap">
-  <section id="projects">
-    <h2>Projects</h2>
-
-    <article class="card fire">
-      <h3><a href="projects/fireseason/">FireSeason</a></h3>
-      <p class="context">NASA Space Apps Challenge 2026, Oslo</p>
-      <p>Two NASA satellites track wildfires, but the newer one (VIIRS) sees far more small fires than the older one (MODIS). If you just glue their records together, it looks like fires exploded after 2018. FireSeason corrects for the switch so you can tell if a fire season is actually unusual.</p>
-      <div class="compare" role="group" aria-label="Greece, fires per year 2019 to 2025 compared with 2001 to 2017">
-        <div><strong>2.94×</strong><span>Greece after 2018, records glued together</span></div>
-        <div><strong>0.85×</strong><span>Greece after 2018, corrected</span></div>
-      </div>
-      <p>We built the pipeline over 10 million fire detections, fitted and validated a correction for each region, and made a Streamlit app with maps and a printable fire profile.</p>
-      <ul class="tags" aria-label="Tech"><li>Python</li><li>pandas</li><li>Streamlit</li><li>Plotly</li><li>Folium</li></ul>
-    </article>
-
-    <article class="card">
-      <h3><a href="projects/aeroscript/">AeroScript</a></h3>
-      <p>A small programming language for drone flights, with a grammar in ANTLR, static analysis that catches mistakes before takeoff, and an interpreter in Java. You can <a href="projects/aeroscript/#try-h">try it in the browser</a>.</p>
-      <ul class="tags" aria-label="Tech"><li>Java</li><li>ANTLR4</li><li>Gradle</li></ul>
-    </article>
-
-    <article class="card">
-      <h3><a href="projects/news-rag/">News RAG app</a></h3>
-      <p>Collects news from RSS feeds, writes a short summary and picks a category for each article, and answers questions about the news. Every summary and answer links back to the source.</p>
-      <ul class="tags" aria-label="Tech"><li>Python</li><li>FastAPI</li><li>LangChain</li><li>FAISS</li><li>PostgreSQL</li><li>Docker</li></ul>
-    </article>
-
-    <article class="card">
-      <h3><a href="projects/pdf-rag/">PDF RAG app</a></h3>
-      <p>Ask a PDF a question, like a report or a manual, and get an answer with the page numbers it came from.</p>
-      <ul class="tags" aria-label="Tech"><li>Python</li><li>LangChain</li><li>OpenAI API</li><li>FAISS</li></ul>
-    </article>
-
-    <p class="side-note">Older stuff like a chess game, Tetris and Game of Life is on <a href="https://github.com/mbilal1005">my GitHub</a>.</p>
-  </section>
-
-  <section id="work">
-    <h2>Work and other things</h2>
-    <ul class="timeline">
-      <li>
-        <span class="when">2023 to now</span>
-        <div>
-          <h3>Customs officer, Posten Bring</h3>
-          <p>I clear parcels and customs documents and calculate duties. I also train new colleagues and go where I'm needed, whether that's the Christmas and Black Friday rush or explaining tariff codes to customers.</p>
-        </div>
-      </li>
-      <li>
-        <span class="when">Autumn 2026</span>
-        <div>
-          <h3>Career Ignite, SAP Norway</h3>
-          <p>Student program with case work and workshops alongside SAP, Google, Equinor, EY Skye, Capgemini and Sopra Steria.</p>
-        </div>
-      </li>
-      <li>
-        <span class="when">2025 to now</span>
-        <div>
-          <h3>MAPS, UiO</h3>
-          <p>Helped organise the Nordic Collegiate Programming Contest (NCPC) at UiO, mostly planning and logistics.</p>
-        </div>
-      </li>
-      <li>
-        <span class="when">2026</span>
-        <div>
-          <h3>Dagen@ifi</h3>
-          <p>Crew at the informatics career fair, setting up the stage and company areas.</p>
-        </div>
-      </li>
-      <li>
-        <span class="when">2020 to 2021</span>
-        <div>
-          <h3>Coding instructor, Oslo kommune</h3>
-          <p>Taught Scratch and Python to groups of 15 to 20 kids aged 6 to 12.</p>
-        </div>
-      </li>
-    </ul>
-  </section>
-
-  <section id="puzzle" hidden>
-    <h2>Today's chess puzzle</h2>
-    <div class="puzzle">
-      <img id="pz-img" alt="">
+<div class="wide">
+  <section aria-labelledby="pz-h">
+    <h2 id="pz-h">Today's chess puzzle</h2>
+    <div class="puzzle" id="puzzle">
+      <div class="board" id="pz-board" role="grid" aria-label="Chess board"></div>
       <div>
-        <h3 id="pz-title"></h3>
+        <h3 id="pz-title">Loading…</h3>
         <p class="to-move" id="pz-move"></p>
-        <button type="button" id="pz-btn" aria-expanded="false" aria-controls="pz-sol">Show solution</button>
-        <p class="solution" id="pz-sol" hidden></p>
-        <p class="source">A new one every day from <a id="pz-link" href="https://www.chess.com/daily-chess-puzzle">Chess.com</a>. I don't always get them either.</p>
+        <div class="promo" id="pz-promo" hidden></div>
+        <p class="status" id="pz-status" role="status" aria-live="polite"></p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="pz-hint">Hint</button>
+          <button type="button" class="btn" id="pz-reset">Start over</button>
+          <button type="button" class="btn" id="pz-show">Show solution</button>
+        </div>
+        <p class="source">Click a piece, then the square to move it to. A new puzzle every day, picked from the open <a href="https://database.lichess.org/#puzzles">Lichess puzzle database</a>.</p>
       </div>
     </div>
   </section>
-
-  <section id="contact" class="contact">
-    <h2>Say hi</h2>
-    <p>Email is the fastest way to reach me. I speak Norwegian, English, Spanish and Urdu.</p>
-    <ul class="links">
-      <li class="primary"><a href="mailto:m.bilal.hussain05@gmail.com">m.bilal.hussain05@gmail.com</a></li>
-      <li><a href="https://www.linkedin.com/in/bilalhussainm">LinkedIn</a></li>
-      <li><a href="https://github.com/mbilal1005">GitHub</a></li>
-      <li><a href="cv.pdf">CV (PDF, Norwegian)</a></li>
-    </ul>
-  </section>
+</div>
 </main>
-
-<script>
-  // chess.com rapid rating
-  fetch("https://api.chess.com/pub/player/bilalhussain05/stats")
-    .then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => {
-      const rating = d.chess_rapid && d.chess_rapid.last && d.chess_rapid.last.rating;
-      if (!rating) return;
-      document.getElementById("chess-rating").textContent = rating;
-      document.getElementById("chess").hidden = false;
-    })
-    .catch(() => {});
-  // daily puzzle
-  fetch("https://api.chess.com/pub/puzzle")
-    .then(r => r.ok ? r.json() : Promise.reject())
-    .then(p => {
-      if (!p.image || !p.fen) return;
-      const black = p.fen.split(" ")[1] === "b";
-      const moves = (p.pgn || "").split(/\n\s*\n/).pop().replace(/\s*(1-0|0-1|1\/2-1\/2|\*)\s*$/, "").trim();
-      const img = document.getElementById("pz-img");
-      img.src = p.image;
-      img.alt = "Chess position, " + (black ? "black" : "white") + " to move";
-      document.getElementById("pz-title").textContent = p.title || "Daily puzzle";
-      document.getElementById("pz-move").textContent = (black ? "Black" : "White") + " to move and win.";
-      if (p.url) document.getElementById("pz-link").href = p.url;
-      const sol = document.getElementById("pz-sol");
-      const btn = document.getElementById("pz-btn");
-      sol.textContent = moves;
-      if (!moves) btn.hidden = true;
-      btn.addEventListener("click", () => {
-        const open = sol.hidden;
-        sol.hidden = !open;
-        btn.textContent = open ? "Hide solution" : "Show solution";
-        btn.setAttribute("aria-expanded", String(open));
-      });
-      document.getElementById("puzzle").hidden = false;
-    })
-    .catch(() => {});
-</script>
-</body>
-</html>

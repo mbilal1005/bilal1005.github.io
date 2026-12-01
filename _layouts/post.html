@@ -1,0 +1,19 @@
+---
+layout: default
+---
+<main class="wrap">
+  <a class="back" href="/blog/">All posts</a>
+  <article class="post">
+    <header class="page-head">
+      <h1 class="post-title">{{ page.title }}</h1>
+      <p class="context"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%-d %B %Y' }}</time></p>
+    </header>
+    <div class="prose">
+{{ content }}
+    </div>
+  </article>
+  <div class="next">
+    {% if page.previous %}<a href="{{ page.previous.url }}">Older: {{ page.previous.title }}</a>{% else %}<span></span>{% endif %}
+    {% if page.next %}<a href="{{ page.next.url }}">Newer: {{ page.next.title }}</a>{% endif %}
+  </div>
+</main>

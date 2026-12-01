@@ -1,0 +1,43 @@
+---
+layout: default
+title: Contact
+description: Send Bilal a message.
+scripts:
+  - /assets/js/contact.js
+---
+<main class="wrap">
+  <header class="page-head">
+    <h1>Say hi</h1>
+    <p class="intro">Send me a message here and it goes straight to my inbox. I usually answer within a couple of days. I speak Norwegian, English, Spanish and Urdu, so write in whichever you like.</p>
+  </header>
+
+  <form class="form" id="contact-form" action="https://api.web3forms.com/submit" method="POST" data-key="{{ site.contact_form_key }}">
+    <input type="hidden" name="subject" value="New message from bilalhussain.no">
+    <input type="hidden" name="from_name" value="bilalhussain.no">
+    <div class="trap" aria-hidden="true">
+      <label>Leave this empty <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <div class="field">
+      <label for="c-name">Your name</label>
+      <input id="c-name" name="name" type="text" autocomplete="name" required maxlength="100">
+    </div>
+    <div class="field">
+      <label for="c-email">Your email</label>
+      <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="200">
+    </div>
+    <div class="field">
+      <label for="c-msg">Message</label>
+      <textarea id="c-msg" name="message" required maxlength="5000"></textarea>
+    </div>
+    <button class="btn primary" type="submit" id="c-send">Send message</button>
+    <p class="form-status" id="c-status" role="status" aria-live="polite"></p>
+  </form>
+
+  <section aria-labelledby="else-h" style="padding-top:40px">
+    <h2 id="else-h">Elsewhere</h2>
+    <ul class="elsewhere">
+      <li><a class="btn" href="https://www.linkedin.com/in/bilalhussainm">LinkedIn</a></li>
+      <li><a class="btn" href="https://github.com/mbilal1005">GitHub</a></li>
+    </ul>
+  </section>
+</main>

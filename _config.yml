@@ -1,0 +1,21 @@
+title: Bilal Hussain
+description: Bilal's projects, CV and blog. Informatics student at the University of Oslo.
+url: https://bilalhussain.no
+permalink: /blog/:title/
+markdown: kramdown
+timezone: Europe/Oslo
+
+# Contact form: paste the access key from web3forms.com here.
+# The key only lets people send messages to you. It does not reveal your email.
+contact_form_key: ""
+
+exclude:
+  - README.md
+  - tools
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post

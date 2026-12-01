@@ -1,0 +1,78 @@
+---
+layout: default
+title: FireSeason app
+description: "When is fire season, is this year normal, and is it changing? NASA wildfire data from two satellites, made comparable."
+styles:
+  - /assets/vendor/leaflet/leaflet.css
+  - /assets/fireseason.css
+scripts:
+  - /assets/vendor/leaflet/leaflet.js
+  - /assets/js/fireseason.js
+---
+<main class="wide fs">
+  <a class="back" href="/projects/fireseason/">About FireSeason</a>
+  <header class="fs-head">
+    <h1>FireSeason</h1>
+    <p class="fs-q">When is fire season in your area, is this year normal, and is it changing?</p>
+    <div class="fs-controls">
+      <div class="seg" role="radiogroup" aria-label="Region" id="fs-region">
+        <button type="button" role="radio" data-region="greece" aria-checked="true">Greece</button>
+        <button type="button" role="radio" data-region="california" aria-checked="false">California</button>
+        <button type="button" role="radio" data-region="europe" aria-checked="false">Europe</button>
+        <button type="button" role="radio" data-region="usa" aria-checked="false">USA</button>
+      </div>
+      <label class="fs-year">Season <select id="fs-year"></select></label>
+    </div>
+  </header>
+
+  <p class="fs-loading" id="fs-loading">Loading fire data…</p>
+
+  <div id="fs-body" hidden>
+    <section class="fs-answer" aria-live="polite">
+      <h2 id="fs-title"></h2>
+      <p id="fs-ans"></p>
+      <p class="fs-rel" id="fs-rel"></p>
+      <div class="fs-card">
+        <h3>Season briefing</h3>
+        <ul id="fs-brief"></ul>
+      </div>
+      <p class="fs-cap">Normal = the middle value across all the other years. A fire detection is one satellite pixel seen burning, so a large fire produces many detections.</p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="fs-profile">Download fire profile (one page)</button>
+        <button type="button" class="btn" id="fs-csv">Monthly numbers (CSV)</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="fs-map-h">
+      <h2 id="fs-map-h">Where it's unusual</h2>
+      <div class="seg small" role="radiogroup" aria-label="Map view" id="fs-mode">
+        <button type="button" role="radio" data-mode="season" aria-checked="true">Selected season</button>
+        <button type="button" role="radio" data-mode="mtd" aria-checked="false">This month so far</button>
+        <button type="button" role="radio" data-mode="shift" aria-checked="false">Season shift</button>
+      </div>
+      <div class="fs-legend" id="fs-legend"></div>
+      <div class="fs-map" id="fs-map"></div>
+      <p class="fs-cap" id="fs-map-cap"></p>
+    </section>
+
+    <section aria-labelledby="fs-cal-h">
+      <h2 id="fs-cal-h">Fire activity calendar</h2>
+      <div class="fs-cal" id="fs-cal"></div>
+      <p class="fs-cap" id="fs-cal-cap"></p>
+    </section>
+
+    <section aria-labelledby="fs-now-h">
+      <h2 id="fs-now-h">Right now compared with normal</h2>
+      <div class="fs-metrics" id="fs-now"></div>
+    </section>
+
+    <section aria-labelledby="fs-raw-h">
+      <h2 id="fs-raw-h">Raw counts against corrected counts</h2>
+      <p>This is the whole point of the project. The orange line just glues the two satellite records together. The blue line converts the newer satellite to the older one's scale, and it follows the green line, the older satellite on its own, which kept running.</p>
+      <div class="fs-legend" id="fs-years-legend"></div>
+      <div class="fs-years" id="fs-years"></div>
+    </section>
+
+    <p class="fs-source">Data: NASA FIRMS active fires, MODIS since 2000 and VIIRS (NOAA-20) since 2018. Data up to <span id="fs-until"></span>. Built for NASA Space Apps Challenge 2026. <a href="/projects/fireseason/">How it works</a>.</p>
+  </div>
+</main>

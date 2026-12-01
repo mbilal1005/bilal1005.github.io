@@ -1,0 +1,9 @@
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/avatar-64.jpg" alt="" width="32" height="32"><span>Bilal Hussain</span></a>
+  <ul>
+    <li><a href="/projects/"{% if page.url contains '/projects/' %} aria-current="page"{% endif %}>Projects</a></li>
+    <li><a href="/cv/"{% if page.url contains '/cv/' %} aria-current="page"{% endif %}>CV</a></li>
+    <li><a href="/blog/"{% if page.url contains '/blog/' %} aria-current="page"{% endif %}>Blog</a></li>
+    <li><a href="/contact/"{% if page.url contains '/contact/' %} aria-current="page"{% endif %}>Contact</a></li>
+  </ul>
+</nav>

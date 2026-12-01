@@ -1,0 +1,24 @@
+---
+layout: default
+title: Blog
+description: Notes from Bilal on studies, projects and work.
+---
+<main class="wrap">
+  <header class="page-head">
+    <h1>Blog</h1>
+    <p class="intro">Notes on what I'm studying, building and learning.</p>
+  </header>
+  {% if site.posts.size > 0 %}
+  <ul class="post-list">
+    {% for post in site.posts %}
+    <li>
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%-d %B %Y' }}</time>
+      <a href="{{ post.url }}">{{ post.title }}</a>
+      {% if post.description %}<p>{{ post.description }}</p>{% else %}<p>{{ post.excerpt | strip_html | truncatewords: 30 }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">Nothing here yet. The first post is on its way.</p>
+  {% endif %}
+</main>

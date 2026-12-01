@@ -1,36 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FireSeason · Bilal Hussain</title>
-<meta name="description" content="FireSeason: making NASA wildfire data from two satellites comparable over time. NASA Space Apps Challenge 2026.">
-<meta name="theme-color" content="#1F4B8E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Permanent+Marker&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/site.css">
-</head>
-<body>
-<nav aria-label="Main">
-  <a class="mark" href="../../" aria-label="Bilal Hussain, home">BH</a>
-  <ul>
-    <li><a href="../../#projects">Projects</a></li>
-    <li><a href="../../#work">Work</a></li>
-    <li><a href="../../cv.pdf">CV</a></li>
-    <li><a href="../../#contact">Contact</a></li>
-  </ul>
-</nav>
-
-<main class="wrap">
-  <a class="back" href="../../#projects">All projects</a>
-
+---
+layout: project
+title: FireSeason
+description: "FireSeason: making NASA wildfire data from two satellites comparable over time. NASA Space Apps Challenge 2026."
+---
   <header class="page-head">
     <h1>FireSeason</h1>
     <p class="context">NASA Space Apps Challenge 2026, Oslo. Challenge: Harmonization of MODIS and VIIRS Hot Spots.</p>
     <p class="lede">A web app that answers three questions for a chosen area: when is fire season, is this year normal, and is it changing. The hard part is that the satellite record changed halfway through.</p>
     <div class="facts">
-      <div><span>Built with</span><strong>Python, pandas, Streamlit, Plotly, Folium</strong></div>
+      <div><span>Built with</span><strong>Python, pandas, JavaScript, Leaflet</strong></div>
       <div><span>Data</span><strong>NASA FIRMS, 2000 to 2026</strong></div>
       <div><span>Code</span><strong><a href="https://github.com/mbilal1005/FireSeason-Nasa-Hackathon">GitHub</a></strong></div>
     </div>
@@ -38,14 +16,8 @@
 
   <section id="demo" aria-labelledby="demo-h">
     <h2 id="demo-h">Try it</h2>
-    <div id="live" hidden>
-      <p>The app is live. If nobody has used it for a while it takes a few seconds to wake up.</p>
-      <div class="btn-row"><a class="btn primary" id="live-link" href="#">Open the app in a new tab</a></div>
-    </div>
-    <figure>
-      <img src="app.jpg" alt="FireSeason app showing Greece: the fire season runs July to November, with a season briefing below" width="1400" height="810">
-      <figcaption>The "Fire season check" tab for Greece. It gives the season in plain words, how the last season compared with normal, and how reliable the numbers are.</figcaption>
-    </figure>
+    <p>The app runs in your browser. Pick Greece, California, Europe or the USA and it tells you when fire season is, how the last season compared with normal, and where things look unusual.</p>
+    <div class="btn-row"><a class="btn primary" href="/projects/fireseason/app/">Open the app</a></div>
   </section>
 
   <section aria-labelledby="problem-h">
@@ -76,7 +48,7 @@
       <li><strong>Aggregate.</strong> Count hotspots per 0.5° cell, month and sensor. Over 10 million detections end up as a few hundred kB the app can load instantly.</li>
       <li><strong>Convert.</strong> For each 5° tile and calendar month, fit a factor from the years where both sensors ran (2018–2025), then turn VIIRS counts into "MODIS equivalent" counts.</li>
       <li><strong>Flag unusual months.</strong> A month is unusual if it is well above the normal for that calendar month, using a median and spread that a few extreme years can't skew.</li>
-      <li><strong>Show it.</strong> A Streamlit app with a plain-language season check, a map of where it's unusual, a year-by-month calendar and a downloadable one-page fire profile.</li>
+      <li><strong>Show it.</strong> A web app with a plain-language season check, a map of where it's unusual, a year-by-month calendar and a downloadable one-page fire profile. During the hackathon it was a Streamlit app. For this site the numbers are exported to small JSON files and the app is rebuilt in plain JavaScript, so it loads instantly and needs no server.</li>
     </ol>
     <figure>
       <img src="calendar.jpg" alt="Calendar heatmap of monthly fire detections in Greece, 2000 to 2026, with unusual months outlined" width="1200" height="1040" loading="lazy">
@@ -113,18 +85,6 @@
   </section>
 
   <div class="next">
-    <a href="../../#projects">All projects</a>
+    <a href="/projects/">All projects</a>
     <a href="../aeroscript/">Next: AeroScript</a>
   </div>
-</main>
-
-<script>
-  // set this to the Streamlit URL once the app is deployed
-  const APP_URL = "";
-  if (APP_URL) {
-    document.getElementById("live-link").href = APP_URL;
-    document.getElementById("live").hidden = false;
-  }
-</script>
-</body>
-</html>

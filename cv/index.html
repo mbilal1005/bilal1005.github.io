@@ -1,0 +1,230 @@
+---
+layout: default
+title: CV
+description: Bilal Hussain's CV. Informatics student at the University of Oslo.
+body_class: cv-page
+scripts:
+  - /assets/js/cv.js
+---
+<style>
+  .cv { max-width: 960px; margin: 0 auto; padding: 8px 24px 0; }
+  .cv[data-lang="en"] [lang="no"], .cv[data-lang="no"] [lang="en"] { display: none !important; }
+  .cv-top { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; padding: 20px 0 22px; }
+  .cv-id { display: flex; align-items: center; gap: 20px; }
+  .cv-id img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 4px solid #fff; box-shadow: 0 8px 20px -12px rgba(31,75,142,.5); }
+  .cv-id h1 { font-family: "Permanent Marker", cursive; font-weight: 400; color: var(--blue); font-size: clamp(40px, 6vw, 58px); line-height: 1; margin: 0 0 6px; }
+  .cv-id p { margin: 0; color: var(--muted); font-size: 17px; }
+  .cv-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .lang-switch { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .lang-switch button { font: inherit; font-size: 14px; font-weight: 500; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+  .lang-switch button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  .cv-summary { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; margin: 0 0 18px; font-size: 17px; }
+  .cv-summary p { margin: 0; }
+  .cv-grid { display: grid; grid-template-columns: 260px 1fr; gap: 18px; align-items: start; }
+  .cv-side { display: grid; gap: 14px; }
+  .cv-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .cv h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin: 0 0 10px; font-weight: 700; }
+  .cv-box ul { list-style: none; margin: 0; padding: 0; font-size: 15px; }
+  .cv-box li { margin-bottom: 6px; }
+  .cv-box li:last-child { margin-bottom: 0; }
+  .cv-box .k { display: block; color: var(--muted); font-size: 13px; }
+  .cv-main { display: grid; gap: 22px; }
+  .cv-sec h2 { margin-left: 4px; }
+  .cv-item { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin-bottom: 10px; }
+  .cv-item:last-child { margin-bottom: 0; }
+  .cv-item .row { display: flex; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
+  .cv-item h3 { font-size: 17px; margin: 0; line-height: 1.35; }
+  .cv-item .when { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .cv-item .org { color: var(--blue); font-size: 15px; margin: 0 0 6px; }
+  .cv-item p { margin: 6px 0 0; font-size: 15px; }
+  .cv-item .tech { color: var(--muted); font-size: 14px; }
+  .cv-foot { font-size: 14px; color: var(--muted); margin: 18px 0 0; }
+
+  @media (max-width: 820px) {
+    .cv { padding: 0 18px; }
+    .cv-grid { grid-template-columns: 1fr; }
+    .cv-side { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .cv-id img { width: 72px; height: 72px; }
+  }
+
+  @media print {
+    @page { size: A4; margin: 12mm 12mm 12mm; }
+    body { background: #fff !important; font-size: 10pt; line-height: 1.45; display: block; min-height: 0; }
+    .site-nav, .site-foot, .cv-actions, .cv-foot { display: none !important; }
+    .cv { max-width: none; padding: 0; }
+    .cv-top { padding: 0 0 10px; }
+    .cv-id img { width: 64px; height: 64px; border: 0; box-shadow: none; }
+    .cv-id h1 { font-size: 26pt; }
+    .cv-id p { font-size: 11pt; }
+    .cv-summary, .cv-box, .cv-item { border: 0; border-radius: 0; padding: 0; background: none; }
+    .cv-summary { font-size: 10.5pt; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #D5E0F1; }
+    .cv-grid { grid-template-columns: 52mm 1fr; gap: 8mm; }
+    .cv-side { gap: 12px; }
+    .cv-box ul, .cv-item p, .cv-item .org { font-size: 9.5pt; }
+    .cv-item h3 { font-size: 10.5pt; }
+    .cv-item .when, .cv-box .k, .cv-item .tech { font-size: 9pt; }
+    .cv-main { gap: 12px; }
+    .cv-item { margin-bottom: 9px; break-inside: avoid; }
+    .cv h2 { font-size: 8.5pt; margin-bottom: 6px; }
+    a { color: inherit; text-decoration: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+
+<main class="cv" id="cv" data-lang="en">
+  <header class="cv-top">
+    <div class="cv-id">
+      <img src="/photo.jpg" alt="" width="96" height="96">
+      <div>
+        <h1>Bilal Hussain</h1>
+        <p lang="en">Informatics student at the University of Oslo</p>
+        <p lang="no">Informatikkstudent ved Universitetet i Oslo</p>
+      </div>
+    </div>
+    <div class="cv-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="no" aria-pressed="false">Norsk</button>
+      </div>
+      <button type="button" class="btn primary" id="cv-pdf"><span lang="en">Download PDF</span><span lang="no">Last ned PDF</span></button>
+    </div>
+  </header>
+
+  <div class="cv-summary">
+    <p lang="en">Bachelor's student in informatics with digital economics and management at UiO. I mostly work in Python and Java, and I've built everything from my own programming language for drones to a data pipeline on NASA satellite data. I have taught kids to code, and next to my studies I work as a customs officer at Posten Bring.</p>
+    <p lang="no">Bachelorstudent i informatikk med digital økonomi og ledelse ved UiO. Jobber mest i Python og Java, og har bygget alt fra en egen drone-DSL til en datapipeline på NASA-satellittdata. Har undervist barn i programmering og jobber ved siden av studiene som fortoller i Posten Bring.</p>
+  </div>
+
+  <div class="cv-grid">
+    <aside class="cv-side">
+      <div class="cv-box">
+        <h2><span lang="en">Contact</span><span lang="no">Kontakt</span></h2>
+        <ul>
+          <li><span class="k" lang="en">Location</span><span class="k" lang="no">Sted</span>Oslo, Norway</li>
+          <li><span class="k" lang="en">Get in touch</span><span class="k" lang="no">Ta kontakt</span><a href="https://bilalhussain.no/contact/">bilalhussain.no/contact</a></li>
+          <li><span class="k">LinkedIn</span><a href="https://www.linkedin.com/in/bilalhussainm">linkedin.com/in/bilalhussainm</a></li>
+          <li><span class="k">GitHub</span><a href="https://github.com/mbilal1005">github.com/mbilal1005</a></li>
+          <li><span class="k" lang="en">Projects</span><span class="k" lang="no">Prosjekter</span><a href="https://bilalhussain.no/projects/">bilalhussain.no/projects</a></li>
+        </ul>
+      </div>
+      <div class="cv-box">
+        <h2><span lang="en">Languages</span><span lang="no">Språk</span></h2>
+        <ul>
+          <li lang="en">Norwegian, English, Spanish, Urdu</li>
+          <li lang="no">Norsk, engelsk, spansk, urdu</li>
+        </ul>
+      </div>
+      <div class="cv-box">
+        <h2><span lang="en">Tech</span><span lang="no">Teknologier</span></h2>
+        <ul>
+          <li><span class="k" lang="en">Programming languages</span><span class="k" lang="no">Programmeringsspråk</span>Python, Java, Kotlin, TypeScript, JavaScript, SQL, C</li>
+          <li><span class="k" lang="en">Frameworks</span><span class="k" lang="no">Rammeverk</span>FastAPI, Spring Boot, LangChain, NumPy, Pygame</li>
+          <li><span class="k" lang="en">Cloud and tools</span><span class="k" lang="no">Sky og verktøy</span>Docker, PostgreSQL, Git, CI/CD, AWS</li>
+          <li><span class="k" lang="en">Ways of working</span><span class="k" lang="no">Metodikk</span>Agile, Scrum</li>
+        </ul>
+      </div>
+    </aside>
+
+    <div class="cv-main">
+      <section class="cv-sec" style="padding:0">
+        <h2><span lang="en">Education</span><span lang="no">Utdanning</span></h2>
+        <div class="cv-item">
+          <div class="row">
+            <h3 lang="en">Bachelor in Informatics: Digital Economics and Management</h3>
+            <h3 lang="no">Bachelor i informatikk: Digital økonomi og ledelse</h3>
+            <span class="when">2024–2027</span>
+          </div>
+          <p class="org"><span lang="en">University of Oslo</span><span lang="no">Universitetet i Oslo</span></p>
+          <p lang="en">The same core as regular informatics, with programming, databases and systems development, plus courses in economics, organisation and management.</p>
+          <p lang="no">Samme kjerne som ordinær informatikk, med programmering, databaser og systemutvikling, og i tillegg emner i økonomi, organisasjon og ledelse.</p>
+          <p class="tech" lang="en">Courses: Object-oriented programming, Databases, Systems architecture, Digital economics, Organisation and management</p>
+          <p class="tech" lang="no">Fag: Objektorientert programmering, Databaser, Systemarkitektur, Digital økonomi, Organisering og ledelse</p>
+        </div>
+      </section>
+
+      <section class="cv-sec" style="padding:0">
+        <h2><span lang="en">Work experience</span><span lang="no">Arbeidserfaring</span></h2>
+        <div class="cv-item">
+          <div class="row">
+            <h3><span lang="en">Customs officer</span><span lang="no">Fortoller</span></h3>
+            <span class="when"><span lang="en">2023–now</span><span lang="no">2023–d.d.</span></span>
+          </div>
+          <p class="org">Posten Bring</p>
+          <p lang="en">I clear parcels and customs documents according to the regulations and am responsible for registration and calculating duties. I train new colleagues and take on whatever is needed, from the Christmas and Black Friday rush to explaining tariff codes to customers.</p>
+          <p lang="no">Behandler pakker og tolldokumenter etter regelverket, med ansvar for registrering og avgiftsberegning. Lærer opp nye kolleger og tar de oppgavene som trengs, fra jule- og Black Friday-rushet til å forklare tolltariffer for kunder.</p>
+        </div>
+        <div class="cv-item">
+          <div class="row">
+            <h3><span lang="en">Coding instructor</span><span lang="no">Kodeinstruktør</span></h3>
+            <span class="when">2020–2021</span>
+          </div>
+          <p class="org">Oslo kommune</p>
+          <p lang="en">Taught basic programming in Scratch and Python to groups of 15 to 20 kids aged 6 to 12. Planned the lessons and helped the kids with debugging and problem solving.</p>
+          <p lang="no">Underviste grunnleggende programmering i Scratch og Python for 15–20 elever i alderen 6–12 år. Laget undervisningsopplegg og veiledet elever i debugging og problemløsning.</p>
+        </div>
+      </section>
+
+      <section class="cv-sec" style="padding:0">
+        <h2><span lang="en">Projects and programs</span><span lang="no">Annen erfaring</span></h2>
+        <div class="cv-item">
+          <div class="row">
+            <h3>FireSeason</h3>
+            <span class="when">2026</span>
+          </div>
+          <p class="org">NASA Space Apps Challenge, Oslo</p>
+          <p lang="en">Web app that makes fire detections from the MODIS and VIIRS satellites comparable, so you can see whether a fire season is unusual. Built a data pipeline over more than 10 million detections, with validation.</p>
+          <p lang="no">Webapp som gjør brannpunkter fra satellittene MODIS og VIIRS sammenlignbare, slik at man ser om en brannsesong er uvanlig. Bygde datapipeline på over 10 millioner brannpunkter med validering.</p>
+          <p class="tech">Python, pandas, JavaScript, Leaflet</p>
+        </div>
+        <div class="cv-item">
+          <div class="row">
+            <h3><span lang="en">AeroScript: a language for drones</span><span lang="no">AeroScript: domenespesifikt språk for droner</span></h3>
+          </div>
+          <p lang="en">A language for programming drone flight missions. Built the lexer, parser, static analysis and interpreter, with tests and a Gradle build.</p>
+          <p lang="no">Språk for å programmere flyoppdrag for droner. Bygde lexer, parser, statisk analyse og interpreter, med tester og Gradle-bygg.</p>
+          <p class="tech">Java, ANTLR4, Gradle</p>
+        </div>
+        <div class="cv-item">
+          <div class="row">
+            <h3><span lang="en">AI news overview</span><span lang="no">AI-drevet nyhetsoversikt</span></h3>
+          </div>
+          <p lang="en">Fetches and summarises news from several sources with an LLM, with semantic search (RAG) and a link back to the source for every claim.</p>
+          <p lang="no">Henter og oppsummerer nyheter fra flere kilder med LLM, med semantisk søk (RAG) og lenke tilbake til kilden for hver påstand.</p>
+          <p class="tech">Python, FastAPI, LangChain, FAISS, PostgreSQL, Docker</p>
+        </div>
+        <div class="cv-item">
+          <div class="row">
+            <h3>Career Ignite</h3>
+            <span class="when"><span lang="en">Autumn 2026</span><span lang="no">Høst 2026</span></span>
+          </div>
+          <p class="org"><span lang="en">SAP Norway</span><span lang="no">SAP Norge</span></p>
+          <p lang="en">Student program with five sessions of case work, workshops and company talks from SAP, Google, Equinor, EY Skye, Capgemini and Sopra Steria.</p>
+          <p lang="no">Studentprogram med fem samlinger med casearbeid, workshops og bedriftspresentasjoner fra SAP, Google, Equinor, EY Skye, Capgemini og Sopra Steria.</p>
+        </div>
+      </section>
+
+      <section class="cv-sec" style="padding:0">
+        <h2><span lang="en">Volunteering</span><span lang="no">Verv</span></h2>
+        <div class="cv-item">
+          <div class="row">
+            <h3><span lang="en">Crew, Dagen@ifi</span><span lang="no">Funksjonær, Dagen@ifi</span></h3>
+            <span class="when"><span lang="en">2026–now</span><span lang="no">2026–d.d.</span></span>
+          </div>
+          <p lang="en">Helped rig and prepare the stage and company areas for the career fair at UiO's Department of Informatics.</p>
+          <p lang="no">Bidro med rigging og klargjøring av scene og arrangementsområde for bedrifter under karrieredagen ved UiO og Institutt for informatikk.</p>
+        </div>
+        <div class="cv-item">
+          <div class="row">
+            <h3><span lang="en">Member, MAPS</span><span lang="no">Intern, MAPS</span></h3>
+            <span class="when"><span lang="en">2025–now</span><span lang="no">2025–d.d.</span></span>
+          </div>
+          <p class="org"><span lang="en">Mathematics, Algorithms and Programming for Students</span><span lang="no">Matematikk, Algoritmer og Programmering for Studenter</span></p>
+          <p lang="en">Helped organise the Nordic Collegiate Programming Contest (NCPC) at UiO, responsible for planning and logistics together with the organising team.</p>
+          <p lang="no">Med på å arrangere Nordic Collegiate Programming Contest (NCPC) ved UiO. Ansvar for planlegging og praktisk logistikk sammen med arrangørteamet.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+  <p class="cv-foot" lang="en">The PDF button opens your browser's print window. Choose "Save as PDF" there.</p>
+  <p class="cv-foot" lang="no">PDF-knappen åpner utskriftsvinduet i nettleseren. Velg «Lagre som PDF» der.</p>
+</main>
