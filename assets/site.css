@@ -32,11 +32,10 @@ img { max-width: 100%; display: block; }
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
 .brand {
-  display: inline-flex; align-items: center; gap: 10px;
-  color: var(--ink); text-decoration: none; font-weight: 700; font-size: 17px; white-space: nowrap;
+  font-family: "Permanent Marker", cursive; font-size: 26px; line-height: 1;
+  color: var(--blue); text-decoration: none; white-space: nowrap;
 }
-.brand img { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(31,75,142,.25); }
-.brand:hover { color: var(--blue); }
+.brand:hover { color: var(--blue-deep); }
 .site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; flex-wrap: wrap; }
 .site-nav ul a {
   display: block; padding: 6px 12px; border-radius: 8px;
@@ -262,7 +261,4 @@ p code, li code, td code { font-size: 0.9em; background: #fff; padding: 1px 5px;
   .proj .more { margin: 0 18px; }
   .puzzle { grid-template-columns: 1fr; gap: 18px; }
   .site-foot { padding: 32px 18px 24px; }
-}
-@media (max-width: 480px) {
-  .brand span { display: none; }
 }

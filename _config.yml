@@ -7,7 +7,7 @@ timezone: Europe/Oslo
 
 # Contact form: paste the access key from web3forms.com here.
 # The key only lets people send messages to you. It does not reveal your email.
-contact_form_key: ""
+contact_form_key: "87926b71-1e70-4941-9f66-7f9c3d6598fd"
 
 exclude:
   - README.md
