@@ -1,28 +1,37 @@
 ---
 layout: project
 title: AeroScript
-description: "AeroScript: a small programming language for drone flight missions, with lexer, parser and interpreter built in Java and ANTLR."
+description: "AeroScript: a programming language for drone missions with events, battery simulation and a static type checker, built in Java and ANTLR."
 ---
 <style>
   .play { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 6px; }
   .play label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
   .play textarea {
-    width: 100%; min-height: 300px; resize: vertical; padding: 14px 16px;
+    width: 100%; min-height: 380px; resize: vertical; padding: 14px 16px;
     font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     border: 1px solid #D5E0F2; border-radius: 12px; background: #fff; color: var(--ink);
   }
   .play textarea:focus { outline: 3px solid var(--soft); border-color: var(--blue); }
-  .out { display: flex; flex-direction: column; gap: 10px; }
-  .out pre { margin: 0; min-height: 120px; flex: 1; }
+  .play select, .play input[type=number] {
+    font: inherit; font-size: 15px; padding: 7px 10px; border: 1px solid #D5E0F2; border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  .play input[type=number] { width: 90px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .controls span { font-size: 14px; color: var(--muted); }
+  .out { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .out pre { margin: 0; height: 260px; overflow: auto; white-space: pre; }
   .out pre.err { color: #A12A06; border-color: #F6CDB8; background: #FFF6F1; }
+  .status { font-size: 14px; color: var(--muted); }
+  .events .btn { font-size: 14px; padding: 6px 12px; }
+  .events { margin: 0; }
   .map { background: #fff; border: 1px solid #E6EDF8; border-radius: 12px; padding: 8px; }
   .map svg { width: 100%; height: auto; display: block; }
-  @media (max-width: 820px) { .play { grid-template-columns: 1fr; } .play textarea { min-height: 220px; } }
+  @media (max-width: 820px) { .play { grid-template-columns: 1fr; } .play textarea { min-height: 260px; } }
 </style>
   <header class="page-head">
     <h1>AeroScript</h1>
-    <p class="context">Started as a course project in programming language design at the University of Oslo. The static analysis was added after the course.</p>
-    <p class="lede">A small programming language for drone flight missions. You write a mission in plain commands, and AeroScript reads it, checks it for mistakes before anything flies, and then runs it step by step.</p>
+    <p class="context">Course project in IN2031 Programming Language Design at the University of Oslo, built over four assignments.</p>
+    <p class="lede">A small programming language for drone missions. A mission is split into named stages that hand over to each other, the drone reacts to low battery, obstacles and messages from the operator, and every program is type checked before anything flies.</p>
     <div class="facts">
       <div><span>Built with</span><strong>Java, ANTLR 4, Gradle, JUnit 5</strong></div>
       <div><span>Code</span><strong><a href="https://github.com/mbilal1005/Aeroscript_">GitHub</a></strong></div>
@@ -31,60 +40,63 @@ description: "AeroScript: a small programming language for drone flight missions
 
   <section aria-labelledby="try-h">
     <h2 id="try-h">Try it</h2>
-    <p>Edit the mission and press Run. Mistakes are caught before the mission runs. Try removing <code>TAKEOFF</code> or dividing by zero. The map shows the points the drone moves to.</p>
+    <p>Pick an example or write your own mission and press Run. The program then waits for events, just like the real REPL. Send it a message or report an obstacle with the buttons, and press Exit to see the summary. Try a lower battery to see the low battery reaction take over, or load the type errors example.</p>
     <div class="play">
       <div>
+        <div class="controls">
+          <select id="example" aria-label="Example program">
+            <option value="mission">Mission control</option>
+            <option value="tour">Random tour</option>
+            <option value="crash">Recurse until the battery fails</option>
+            <option value="types">Type errors</option>
+          </select>
+          <span>Battery</span>
+          <input id="battery" type="number" min="1" step="10" value="200" aria-label="Starting battery">
+        </div>
         <label for="src">Mission</label>
-        <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off">// a short survey flight
-TAKEOFF
-LET side = 40
-MOVE TO (side, 0) SPEED 5
-MOVE TO (side, side) SPEED 5
-WAIT 3
-MOVE TO (RANDOM [0, side], side / 2) TIME 8
-MOVE TO (0, 0)
-LAND</textarea>
+        <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
         <div class="btn-row">
           <button class="btn primary" id="run" type="button">Run</button>
-          <button class="btn" id="reset" type="button">Reset example</button>
         </div>
       </div>
       <div class="out">
         <label for="output">Output</label>
         <pre id="output" aria-live="polite"></pre>
+        <div class="status" id="status"></div>
+        <div class="btn-row events" id="events"></div>
         <div class="map" aria-hidden="true"><svg id="map" viewBox="0 0 320 200"></svg></div>
       </div>
     </div>
-    <p class="note">This playground runs a small JavaScript port of the interpreter so it works in the browser. The real one is Java and ANTLR, and it's on GitHub.</p>
+    <p class="note">This runs a JavaScript port of the interpreter and type checker so it works in the browser. The real one is Java and ANTLR, and it's on GitHub.</p>
   </section>
 
   <section aria-labelledby="how-h">
     <h2 id="how-h">How it works</h2>
-    <p>Every programming language goes through the same steps before anything runs. AeroScript has all of them.</p>
     <ol class="flow">
-      <li><strong>Lexer.</strong> Splits the text into tokens like <code>MOVE</code>, <code>(</code>, <code>40</code> and names.</li>
-      <li><strong>Parser.</strong> Checks the tokens against the grammar and builds a tree of the program. A missing bracket stops here with an error.</li>
-      <li><strong>Static analysis.</strong> Checks the mission before it runs. It catches variables used before they exist, moving before <code>TAKEOFF</code> or after <code>LAND</code>, division by zero, backwards <code>RANDOM</code> ranges and zero or negative speeds. Values that don't depend on <code>RANDOM</code> are worked out ahead of time, so <code>LET z = 1 - 1</code> followed by <code>10 / z</code> is caught too.</li>
-      <li><strong>Interpreter.</strong> Walks the tree, keeps track of variables, evaluates the maths and runs each instruction in order. It only runs if the analysis found no errors.</li>
+      <li><strong>Lexer and parser.</strong> ANTLR generates both from the grammar. The parse tree is turned into an AST with one class per kind of action and expression.</li>
+      <li><strong>Type checker.</strong> Runs before the program does. Numbers, points and ranges each have a type, and the rules say which combinations are allowed. Points can be added, subtracted, negated and scaled by a number, and <code>move to</code> needs a point. All errors are reported with line numbers, and nothing runs if there is one.</li>
+      <li><strong>Interpreter.</strong> Keeps the drone's position, altitude, battery and distance in a heap. Statements are run from an explicit stack, so a stage that keeps calling itself runs until the battery gives out instead of crashing Java with a stack overflow.</li>
+      <li><strong>Events and REPL.</strong> When the battery drops below 20, or a message or obstacle comes in, the rest of the current stage is dropped and the matching reaction takes over. After the start stages have run, a REPL waits for messages until you type <code>exit</code>.</li>
     </ol>
-    <p>The grammar is written in ANTLR, which generates the lexer and parser from it. The interpreter is a visitor in Java, and JUnit tests cover parsing, expressions, the static analysis, the interpreter and error handling.</p>
   </section>
 
   <section aria-labelledby="lang-h">
     <h2 id="lang-h">The language</h2>
+    <p>A stage (called an execution) with <code>-&gt;</code> in front starts by itself. Others only run when called, through <code>} -&gt; Next</code> at the end of a stage or through a reaction like <code>on low battery -&gt; EmergencyLanding</code>.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Statement</th><th>What it does</th></tr></thead>
+        <thead><tr><th>Action</th><th>What it does</th><th>Battery cost</th></tr></thead>
         <tbody>
-          <tr><td><code>TAKEOFF</code></td><td>Launch the drone</td></tr>
-          <tr><td><code>LAND</code></td><td>Land the drone</td></tr>
-          <tr><td><code>MOVE TO (x, y)</code></td><td>Fly to a point, with optional <code>SPEED</code> and <code>TIME</code>. <code>MOVE TO POINT (x, y)</code> also works</td></tr>
-          <tr><td><code>WAIT n</code></td><td>Hold position, with optional <code>TIME</code></td></tr>
-          <tr><td><code>LET name = …</code></td><td>Store a value in a variable</td></tr>
+          <tr><td><code>ascend by e</code></td><td>Climb e metres</td><td>e × 0.6</td></tr>
+          <tr><td><code>descend by e</code>, <code>descend to ground</code></td><td>Go down, never below the ground</td><td>metres × 0.2</td></tr>
+          <tr><td><code>move to e</code></td><td>Fly to a point</td><td>distance × 0.7</td></tr>
+          <tr><td><code>move by e</code></td><td>Fly e metres along the x axis</td><td>e × 0.5</td></tr>
+          <tr><td><code>turn left by e</code></td><td>Turn e degrees</td><td>e × 0.3</td></tr>
+          <tr><td><code>return to base</code></td><td>Fly home, land and recharge</td><td>altitude</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Expressions support <code>+ - * /</code>, minus signs, brackets, variables and randomness with <code>RANDOM</code> or <code>RANDOM [lo, hi]</code>. Comments use <code>//</code> or <code>/* */</code>.</p>
+    <p>Any action can end with <code>for e seconds</code> or <code>at speed e</code>, which adds to the cost. Expressions have <code>neg</code>, <code>+ - *</code>, brackets, <code>point (x, y)</code> and <code>random</code> or <code>random [lo, hi]</code>.</p>
   </section>
 
   <div class="next">
@@ -93,8 +105,69 @@ LAND</textarea>
   </div>
 <script>
 (function () {
-  const EXAMPLE = document.getElementById("src").value;
-  const KW = ["MOVE", "TO", "WAIT", "LET", "TAKEOFF", "LAND", "SPEED", "TIME", "RANDOM", "POINT"];
+  const EXAMPLES = {
+    mission: `-> MissionControl {
+  on message [launch] -> TakeOffLand
+}
+
+TakeOffLand {
+  ascend by 20
+  on low battery -> EmergencyLanding
+  move to point (50, 50)
+} -> ScanArea
+
+ScanArea {
+  move to point (100, 100) at speed 10
+  on low battery -> EmergencyLanding
+} -> EndMission
+
+EndMission { return to base }
+
+EmergencyLanding { descend to ground }`,
+    tour: `-> RandomTour {
+  on message [start_tour] -> TakeOff
+}
+
+TakeOff {
+  ascend by 20
+  on low battery -> EmergencyLanding
+  move to point (random [0, 100], random [0, 100])
+} -> Explore
+
+Explore {
+  move to point (random [0, 100], random [0, 100]) at speed 10
+  on low battery -> EmergencyLanding
+  on obstacle -> Explore
+  on message [end_tour] -> ReturnToBase
+}
+
+ReturnToBase { return to base }
+
+EmergencyLanding { descend to ground }`,
+    crash: `// Explore calls itself until the battery runs low.
+// There is no "on low battery", so that is an error.
+-> Explore {
+  ascend by 20
+  move to point (random [0, 100], random [0, 100])
+  descend by 10
+} -> Explore`,
+    types: `-> TakeOffLand {
+  ascend by 20
+  move to point (50, point (10, 20))
+} -> ScanArea
+
+ScanArea {
+  move to point (100, 100) at speed point (25, 25)
+  move to 30
+  move to point (1, 2) * point (3, 4)
+}`
+  };
+
+  // ---------- Lexer ----------
+  const KW = ["neg", "random", "point", "on", "obstacle", "low", "battery", "message", "for", "seconds", "at",
+    "speed", "return", "to", "base", "move", "by", "turn", "left", "right", "ascend", "descend", "ground"];
+
+  function AeroError(kind, line, msg) { this.kind = kind; this.line = line; this.message = msg; }
 
   function lex(src) {
     const toks = [];
@@ -106,10 +179,11 @@ LAND</textarea>
       if (src.startsWith("//", i)) { while (i < src.length && src[i] !== "\n") i++; continue; }
       if (src.startsWith("/*", i)) {
         const end = src.indexOf("*/", i + 2);
-        if (end < 0) throw err(line, "comment is never closed");
+        if (end < 0) throw new AeroError("syntax", line, "comment is never closed");
         line += (src.slice(i, end).match(/\n/g) || []).length;
         i = end + 2; continue;
       }
+      if (src.startsWith("->", i)) { toks.push({ t: "->", line }); i += 2; continue; }
       let m;
       if ((m = /^[0-9]+(\.[0-9]+)?/.exec(src.slice(i)))) { toks.push({ t: "NUM", v: parseFloat(m[0]), line }); i += m[0].length; continue; }
       if ((m = /^[a-zA-Z_][a-zA-Z_0-9]*/.exec(src.slice(i)))) {
@@ -117,24 +191,24 @@ LAND</textarea>
         toks.push(KW.includes(w) ? { t: w, line } : { t: "ID", v: w, line });
         i += w.length; continue;
       }
-      if ("+-*/()[],=".includes(c)) { toks.push({ t: c, line }); i++; continue; }
-      throw err(line, "unexpected character '" + c + "'");
+      if ("{}[](),+-*".includes(c)) { toks.push({ t: c, line }); i++; continue; }
+      throw new AeroError("syntax", line, "unexpected character '" + c + "'");
     }
     toks.push({ t: "EOF", line });
     return toks;
   }
 
-  function err(line, msg) { const e = new Error("line " + line + ": " + msg); e.aero = true; return e; }
-
+  // ---------- Parser ----------
   function parse(toks) {
     let p = 0;
     const peek = () => toks[p];
+    const show = (k) => k.t === "EOF" ? "end of program" : (k.v ?? k.t);
     const eat = (t) => {
       const k = toks[p];
-      if (k.t !== t) throw err(k.line, "expected " + t + " but found " + (k.t === "EOF" ? "end of program" : (k.v ?? k.t)));
+      if (k.t !== t) throw new AeroError("syntax", k.line, "expected '" + (t === "ID" ? "a name" : t) + "' but found '" + show(k) + "'");
       p++; return k;
     };
-    function point() { eat("("); const x = expr(); eat(","); const y = expr(); eat(")"); return [x, y]; }
+
     function expr() { return add(); }
     function add() {
       let l = mul();
@@ -143,145 +217,325 @@ LAND</textarea>
     }
     function mul() {
       let l = unary();
-      while (peek().t === "*" || peek().t === "/") { const op = toks[p++].t; l = { op, l, r: unary() }; }
+      while (peek().t === "*") { p++; l = { op: "*", l, r: unary() }; }
       return l;
     }
     function unary() {
-      if (peek().t === "-") { p++; return { neg: unary() }; }
+      if (peek().t === "neg") { p++; return { op: "neg", l: unary() }; }
       return primary();
     }
     function primary() {
       const k = peek();
       if (k.t === "NUM") { p++; return { num: k.v }; }
-      if (k.t === "ID") { p++; return { id: k.v, line: k.line }; }
       if (k.t === "(") { p++; const e = expr(); eat(")"); return e; }
-      if (k.t === "RANDOM") {
+      if (k.t === "random") {
         p++;
-        if (peek().t === "[") { p++; const lo = expr(); eat(","); const hi = expr(); eat("]"); return { rnd: [lo, hi] }; }
-        return { rnd: null };
+        if (peek().t === "[") { p++; const lo = expr(); eat(","); const hi = expr(); eat("]"); return { op: "random", l: { op: "range", l: lo, r: hi } }; }
+        return { op: "random", l: { op: "range", l: { num: 0 }, r: { num: 100 } } };
       }
-      if (k.t === "POINT") { p++; point(); return { pointUsed: k.line }; }
-      throw err(k.line, "expected a number or expression but found " + (k.t === "EOF" ? "end of program" : (k.v ?? k.t)));
+      if (k.t === "point") { p++; eat("("); const x = expr(); eat(","); const y = expr(); eat(")"); return { op: "point", l: x, r: y }; }
+      throw new AeroError("syntax", k.line, "expected an expression but found '" + show(k) + "'");
     }
-    const prog = [];
-    while (peek().t !== "EOF") {
-      const k = peek();
-      if (k.t === "MOVE") {
-        p++; eat("TO"); if (peek().t === "POINT") p++; const pt = point();
-        const s = { kind: "move", pt, line: k.line };
-        if (peek().t === "SPEED") { p++; s.speed = expr(); }
-        if (peek().t === "TIME") { p++; s.time = expr(); }
-        prog.push(s);
-      } else if (k.t === "WAIT") {
-        p++; const s = { kind: "wait", d: expr(), line: k.line };
-        if (peek().t === "TIME") { p++; s.time = expr(); }
-        prog.push(s);
-      } else if (k.t === "LET") {
-        p++; const name = eat("ID").v; eat("="); prog.push({ kind: "let", name, e: expr(), line: k.line });
-      } else if (k.t === "TAKEOFF" || k.t === "LAND") {
-        p++; prog.push({ kind: k.t, line: k.line });
+
+    function action() {
+      const k = peek(), line = k.line;
+      let a;
+      if (k.t === "return") { p++; eat("to"); eat("base"); a = { kind: "dock" }; }
+      else if (k.t === "move") {
+        p++;
+        if (peek().t === "to") { p++; a = { kind: "moveTo", e: expr() }; }
+        else { eat("by"); a = { kind: "moveBy", e: expr() }; }
+      } else if (k.t === "turn") {
+        p++;
+        let dir = "right";
+        if (peek().t === "left" || peek().t === "right") dir = toks[p++].t;
+        eat("by"); a = { kind: "turn", dir, e: expr() };
+      } else if (k.t === "ascend") { p++; eat("by"); a = { kind: "ascend", e: expr() }; }
+      else if (k.t === "descend") {
+        p++;
+        if (peek().t === "to") { p++; eat("ground"); a = { kind: "descend", e: null }; }
+        else { eat("by"); a = { kind: "descend", e: expr() }; }
       } else {
-        throw err(k.line, "expected a statement but found " + (k.v ?? k.t));
+        throw new AeroError("syntax", line, "expected an action or reaction but found '" + show(k) + "'");
       }
+      if (peek().t === "for") { p++; a.time = expr(); eat("seconds"); }
+      else if (peek().t === "at") { p++; eat("speed"); a.speed = expr(); }
+      a.line = line;
+      return a;
     }
+
+    function reaction() {
+      const line = eat("on").line;
+      let ev, msg = null;
+      if (peek().t === "obstacle") { p++; ev = "obstacle"; }
+      else if (peek().t === "low") { p++; eat("battery"); ev = "low battery"; }
+      else { eat("message"); eat("["); msg = eat("ID").v; eat("]"); ev = "message"; }
+      eat("->");
+      return { kind: "reaction", ev, msg, target: eat("ID").v, line };
+    }
+
+    const prog = [];
+    do {
+      const start = peek().t === "->";
+      if (start) p++;
+      const nameTok = eat("ID");
+      eat("{");
+      const body = [];
+      while (peek().t !== "}") body.push(peek().t === "on" ? reaction() : action());
+      eat("}");
+      let next = null;
+      // "-> Name {" starter en ny execution, "-> Name" uten { er en overgang
+      if (peek().t === "->" && toks[p + 1].t === "ID" && toks[p + 2].t !== "{") { p++; next = eat("ID").v; }
+      prog.push({ name: nameTok.v, start, body, next, line: nameTok.line });
+    } while (peek().t !== "EOF");
     return prog;
   }
 
-  function analyze(prog) {
-    const diags = [], vars = {}, unused = {};
-    let airborne = false, lastLine = 1;
-    const error = (l, m) => diags.push({ err: true, text: "error on line " + l + ": " + m });
-    const warn = (l, m) => diags.push({ err: false, text: "warning on line " + l + ": " + m });
-    const fmt = (v) => String(v);
-    // returns the value when it is known before running, otherwise null
-    const ev = (e, line) => {
-      if ("num" in e) return e.num;
-      if ("id" in e) {
-        if (!(e.id in vars)) { error(e.line, "variable '" + e.id + "' is used before it is defined with LET"); return null; }
-        delete unused[e.id];
-        return vars[e.id];
-      }
-      if ("neg" in e) { const v = ev(e.neg, line); return v === null ? null : -v; }
-      if ("rnd" in e) {
-        if (e.rnd) {
-          const lo = ev(e.rnd[0], line), hi = ev(e.rnd[1], line);
-          if (lo !== null && hi !== null && lo > hi) error(line, "RANDOM range is backwards, [" + fmt(lo) + ", " + fmt(hi) + "] has the low value last");
-        }
-        return null;
-      }
-      if ("pointUsed" in e) { error(e.pointUsed, "POINT used where a number was expected"); return null; }
-      const l = ev(e.l, line), r = ev(e.r, line);
-      if (e.op === "/" && r === 0) { error(line, "division by zero"); return null; }
-      if (l === null || r === null) return null;
-      return e.op === "+" ? l + r : e.op === "-" ? l - r : e.op === "*" ? l * r : l / r;
-    };
-    const positive = (e, what, line) => {
-      const v = ev(e, line);
-      if (v !== null && v <= 0) error(line, what + " must be greater than 0 (got " + fmt(v) + ")");
-    };
-    for (const s of prog) {
-      lastLine = s.line;
-      if (s.kind === "let") {
-        const v = ev(s.e, s.line);
-        if (s.name in vars) warn(s.line, "variable '" + s.name + "' is defined again, the old value is replaced");
-        vars[s.name] = v; unused[s.name] = s.line;
-      } else if (s.kind === "move") {
-        if (!airborne) error(s.line, "MOVE while the drone is on the ground, use TAKEOFF first");
-        ev(s.pt[0], s.line); ev(s.pt[1], s.line);
-        if (s.speed) positive(s.speed, "SPEED", s.line);
-        if (s.time) positive(s.time, "TIME", s.line);
-      } else if (s.kind === "wait") {
-        const d = ev(s.d, s.line);
-        if (d !== null && d < 0) error(s.line, "WAIT cannot be negative (got " + fmt(d) + ")");
-        if (s.time) positive(s.time, "TIME", s.line);
-      } else if (s.kind === "TAKEOFF") {
-        if (airborne) error(s.line, "TAKEOFF while the drone is already in the air");
-        airborne = true;
-      } else {
-        if (!airborne) error(s.line, "LAND while the drone is already on the ground");
-        airborne = false;
-      }
+  // ---------- Type checker ----------
+  const show = (e) => {
+    if ("num" in e) return String(e.num);
+    switch (e.op) {
+      case "neg": return "neg " + show(e.l);
+      case "point": return "point (" + show(e.l) + ", " + show(e.r) + ")";
+      case "range": return "[" + show(e.l) + ", " + show(e.r) + "]";
+      case "random": return "random " + show(e.l);
+      default: return "(" + show(e.l) + " " + e.op + " " + show(e.r) + ")";
     }
-    if (airborne) warn(lastLine, "the mission ends with the drone still in the air, add LAND at the end");
-    for (const [name, line] of Object.entries(unused)) warn(line, "variable '" + name + "' is never used");
-    return diags;
+  };
+
+  function typeOf(e) {
+    if ("num" in e) return "Num";
+    const fail = (m) => { throw new AeroError("type", 0, m); };
+    if (e.op === "neg") { const t = typeOf(e.l); if (t === "Range") fail("neg is not defined for Range"); return t; }
+    if (e.op === "point" || e.op === "range") {
+      const l = typeOf(e.l), r = typeOf(e.r);
+      if (l !== "Num" || r !== "Num") fail(e.op + " expects (Num, Num), but got (" + l + ", " + r + ") in '" + show(e) + "'");
+      return e.op === "point" ? "Point" : "Range";
+    }
+    if (e.op === "random") { if (typeOf(e.l) !== "Range") fail("random expects a Range"); return "Num"; }
+    const l = typeOf(e.l), r = typeOf(e.r);
+    if (l === "Num" && r === "Num") return "Num";
+    if ((e.op === "+" || e.op === "-") && l === "Point" && r === "Point") return "Point";
+    if (e.op === "*" && ((l === "Point" && r === "Num") || (l === "Num" && r === "Point"))) return "Point";
+    fail("'" + e.op + "' is not defined for " + l + " and " + r + " in '" + show(e) + "'");
   }
 
-  function run(prog) {
-    const env = {}, out = [], pts = [[0, 0]];
-    const ev = (e) => {
-      if ("num" in e) return e.num;
-      if ("id" in e) { if (!(e.id in env)) throw err(e.line, "undefined variable: " + e.id); return env[e.id]; }
-      if ("neg" in e) return -ev(e.neg);
-      if ("rnd" in e) { if (!e.rnd) return Math.random(); const lo = ev(e.rnd[0]), hi = ev(e.rnd[1]); return lo + Math.random() * (hi - lo); }
-      if ("pointUsed" in e) throw err(e.pointUsed, "point used where a number was expected");
-      const l = ev(e.l), r = ev(e.r);
-      return e.op === "+" ? l + r : e.op === "-" ? l - r : e.op === "*" ? l * r : l / r;
+  function typecheck(prog) {
+    const errs = [], names = new Set();
+    const err = (line, m) => errs.push("line " + line + ": " + m);
+    for (const x of prog) { if (names.has(x.name)) err(x.line, "execution " + x.name + " is defined more than once"); names.add(x.name); }
+    if (!prog.some(x => x.start)) err(1, "the program has no start execution (an execution starting with ->)");
+    const expect = (e, want, where, line) => {
+      try { const t = typeOf(e); if (t !== want) err(line, where + " expects " + want + ", but '" + show(e) + "' has type " + t); }
+      catch (x) { if (x instanceof AeroError) err(line, x.message); else throw x; }
     };
-    const jd = (v) => Number.isInteger(v) ? v.toFixed(1) : String(v);
-    for (const s of prog) {
-      if (s.kind === "move") {
-        const x = ev(s.pt[0]), y = ev(s.pt[1]);
-        const sp = s.speed ? ev(s.speed) : null, tm = s.time ? ev(s.time) : null;
-        out.push("MOVE TO POINT (" + x.toFixed(2) + ", " + y.toFixed(2) + ")" + (sp !== null ? " SPEED " + jd(sp) : "") + (tm !== null ? " TIME " + jd(tm) : ""));
-        pts.push([x, y]);
-      } else if (s.kind === "wait") {
-        const d = ev(s.d), tm = s.time ? ev(s.time) : null;
-        out.push("WAIT " + d.toFixed(2) + (tm !== null ? " TIME " + jd(tm) : ""));
-      } else if (s.kind === "let") {
-        env[s.name] = ev(s.e);
-        out.push("LET " + s.name + " = " + env[s.name].toFixed(4));
-      } else {
-        out.push(s.kind);
+    const NAMES = { moveTo: "move to", moveBy: "move by", turn: "turn", ascend: "ascend by", descend: "descend by" };
+    for (const x of prog) {
+      if (x.next && !names.has(x.next)) err(x.line, x.name + " goes to unknown execution " + x.next);
+      for (const s of x.body) {
+        if (s.kind === "reaction") { if (!names.has(s.target)) err(s.line, "reaction goes to unknown execution " + s.target); continue; }
+        if (s.e) expect(s.e, s.kind === "moveTo" ? "Point" : "Num", NAMES[s.kind], s.line);
+        if (s.time) expect(s.time, "Num", "for ... seconds", s.line);
+        if (s.speed) expect(s.speed, "Num", "at speed", s.line);
       }
     }
-    return { out, pts };
+    return errs;
+  }
+
+  // ---------- Interpreter ----------
+  function evaluate(e) {
+    if ("num" in e) return e.num;
+    switch (e.op) {
+      case "neg": { const v = evaluate(e.l); return typeof v === "number" ? -v : [-v[0], -v[1]]; }
+      case "point": return [evaluate(e.l), evaluate(e.r)];
+      case "range": return { lo: evaluate(e.l), hi: evaluate(e.r) };
+      case "random": { const r = evaluate(e.l); const lo = Math.min(r.lo, r.hi), hi = Math.max(r.lo, r.hi); return lo + Math.random() * (hi - lo); }
+    }
+    const l = evaluate(e.l), r = evaluate(e.r);
+    if (typeof l === "number" && typeof r === "number") return e.op === "+" ? l + r : e.op === "-" ? l - r : l * r;
+    if (e.op === "*") { const k = typeof l === "number" ? l : r, q = typeof l === "number" ? r : l; return [q[0] * k, q[1] * k]; }
+    return e.op === "+" ? [l[0] + r[0], l[1] + r[1]] : [l[0] - r[0], l[1] - r[1]];
+  }
+
+  const f2 = (v) => v.toFixed(2);
+  const pstr = (p) => "(" + f2(p[0]) + ", " + f2(p[1]) + ")";
+
+  function Drone(prog, battery, log) {
+    const execs = {};
+    prog.forEach(x => { if (!(x.name in execs)) execs[x.name] = x; });
+    const s = { pos: [0, 0], alt: 0, bat: battery, bat0: battery, dist: 0, low: false, path: [[0, 0]] };
+    let current = null, stack = [], ended = false, actions = 0, idle = 0;
+
+    const drain = (cost, text) => {
+      s.bat = Math.max(0, s.bat - cost);
+      log("[" + current.name + "] " + text + " | position " + pstr(s.pos) + ", altitude " + f2(s.alt) + ", battery " + f2(s.bat) + " (-" + f2(cost) + ")");
+      if (s.bat <= 0) throw new AeroError("runtime", 0, "Battery depleted during '" + text + "'");
+    };
+    const extra = (a) => (a.time ? evaluate(a.time) * 0.1 : 0) + (a.speed ? evaluate(a.speed) : 0);
+    const mod = (a) => a.time ? " for " + show(a.time) + " seconds" : a.speed ? " at speed " + show(a.speed) : "";
+
+    function act(a) {
+      if (a.kind === "moveTo") {
+        const to = evaluate(a.e), d = Math.hypot(to[0] - s.pos[0], to[1] - s.pos[1]);
+        s.pos = to; s.dist += d; s.path.push(to);
+        drain(d * 0.7 + extra(a), "move to " + pstr(to) + mod(a));
+      } else if (a.kind === "moveBy") {
+        const n = evaluate(a.e);
+        s.pos = [s.pos[0] + n, s.pos[1]]; s.dist += Math.abs(n); s.path.push(s.pos);
+        drain(Math.abs(n) * 0.5 + extra(a), "move by " + n + mod(a));
+      } else if (a.kind === "turn") {
+        const n = evaluate(a.e);
+        drain(Math.abs(n) * 0.3 + extra(a), "turn " + a.dir + " by " + n + mod(a));
+      } else if (a.kind === "ascend") {
+        const n = evaluate(a.e);
+        s.alt = Math.max(0, s.alt + n); s.dist += Math.abs(n);
+        drain(Math.abs(n) * 0.6 + extra(a), "ascend by " + n + mod(a));
+      } else if (a.kind === "descend") {
+        const drop = a.e ? Math.min(Math.abs(evaluate(a.e)), s.alt) : s.alt;
+        s.alt -= drop; s.dist += drop;
+        drain(drop * 0.2 + extra(a), (a.e ? "descend by " + drop : "descend to ground") + mod(a));
+      } else if (a.kind === "dock") {
+        const cost = s.alt + extra(a);
+        s.dist += Math.hypot(s.pos[0], s.pos[1]) + s.alt;
+        s.pos = [0, 0]; s.alt = 0; s.path.push([0, 0]);
+        drain(cost, "return to base" + mod(a));
+        log("  Docked. Distance travelled: " + f2(s.dist) + ", battery level: " + f2(s.bat));
+        s.bat = s.bat0; s.low = false; ended = true;
+      }
+    }
+
+    function trigger(r) { ended = false; stack = [{ call: r.target }]; }
+
+    function process() {
+      while (stack.length) {
+        const st = stack.pop();
+        if (st.call) {
+          if (++idle > Object.keys(execs).length + 1) throw new AeroError("runtime", 0, "Endless loop of executions without any actions");
+          const x = execs[st.call];
+          current = x; log("-> " + x.name);
+          if (x.next) stack.push({ call: x.next });
+          for (let i = x.body.length - 1; i >= 0; i--) stack.push(x.body[i]);
+          continue;
+        }
+        if (st.kind === "reaction") continue;
+        if (++actions > 3000) throw new AeroError("runtime", 0, "Stopped after 3000 actions (limit in the browser version)");
+        idle = 0;
+        act(st);
+        if (s.bat < 20 && !s.low) {
+          s.low = true;
+          const r = current.body.find(b => b.kind === "reaction" && b.ev === "low battery");
+          if (!r) throw new AeroError("runtime", 0, "Battery is low (" + f2(s.bat) + ") and " + current.name + " has no 'on low battery' reaction");
+          log("Event: low battery");
+          trigger(r);
+        }
+        if (ended) stack = [];
+      }
+    }
+
+    return {
+      state: s,
+      current: () => current,
+      start() {
+        for (const x of Object.values(execs)) if (x.start) { ended = false; idle = 0; stack = [{ call: x.name }]; process(); }
+      },
+      fire(ev, msg) {
+        const r = current && current.body.find(b => b.kind === "reaction" && b.ev === ev && (ev !== "message" || b.msg === msg));
+        if (!r) return false;
+        log("Event: " + (ev === "message" ? "message [" + msg + "]" : ev));
+        idle = 0; trigger(r); process();
+        return true;
+      }
+    };
+  }
+
+  // ---------- UI ----------
+  const $ = (id) => document.getElementById(id);
+  let drone = null, lines = [];
+
+  function print(text) { lines.push(text); $("output").textContent = lines.join("\n"); $("output").scrollTop = 1e9; }
+
+  function summary() {
+    const s = drone.state;
+    print("---------- Summary ----------");
+    print("Initial position:       (0.00, 0.00)");
+    print("Initial battery level:  " + f2(s.bat0));
+    print("Final position:         " + pstr(s.pos));
+    print("Final altitude:         " + f2(s.alt));
+    print("Final battery level:    " + f2(s.bat));
+    print("Distance travelled:     " + f2(s.dist));
+  }
+
+  function fail(e) {
+    $("output").className = "err";
+    print((e.kind === "runtime" ? "Runtime error: " : "Error: ") + e.message);
+    if (drone) summary();
+    stop();
+  }
+
+  function stop() { $("events").innerHTML = ""; $("status").textContent = ""; }
+
+  function refresh() {
+    const s = drone.state, cur = drone.current();
+    $("status").textContent = "Active: " + (cur ? cur.name : "none") + " · battery " + f2(s.bat) + " · altitude " + f2(s.alt);
+    draw(s.path);
+  }
+
+  function addEventButtons(prog) {
+    const box = $("events");
+    box.innerHTML = "";
+    const msgs = [...new Set(prog.flatMap(x => x.body.filter(b => b.ev === "message").map(b => b.msg)))];
+    const mk = (label, fn, primary) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn" + (primary ? " primary" : ""); b.textContent = label;
+      b.addEventListener("click", fn); box.appendChild(b);
+    };
+    const send = (ev, msg) => () => {
+      print("MO-in> " + (ev === "message" ? "message " + msg : ev));
+      try {
+        if (!drone.fire(ev, msg)) print("MO-out> No reaction for " + (ev === "message" ? "message: " + msg : "obstacle") + " in the active execution");
+        refresh();
+      } catch (e) { if (e instanceof AeroError) { refresh(); fail(e); } else throw e; }
+    };
+    msgs.forEach(m => mk("message " + m, send("message", m), true));
+    mk("obstacle", send("obstacle"));
+    mk("exit", () => { print("MO-in> exit"); print("Terminating the REPL"); summary(); stop(); });
+  }
+
+  function go() {
+    lines = []; drone = null;
+    $("output").className = "";
+    stop(); draw([[0, 0]]);
+    let prog;
+    try {
+      prog = parse(lex($("src").value));
+    } catch (e) {
+      if (!(e instanceof AeroError)) throw e;
+      $("output").className = "err"; print("Syntax error, line " + e.line + ": " + e.message); return;
+    }
+    const errs = typecheck(prog);
+    if (errs.length) {
+      $("output").className = "err";
+      errs.forEach(x => print("Type error, " + x));
+      print("The program was not run because of type errors.");
+      return;
+    }
+    const battery = Math.max(1, parseFloat($("battery").value) || 100);
+    drone = Drone(prog, battery, print);
+    try {
+      drone.start();
+      print('MO-out> Waiting for events. Use the buttons to send them, "exit" to quit.');
+      refresh();
+      addEventButtons(prog);
+    } catch (e) {
+      if (!(e instanceof AeroError)) throw e;
+      refresh(); fail(e);
+    }
   }
 
   function draw(pts) {
-    const svg = document.getElementById("map");
+    const svg = $("map");
     const W = 320, H = 200, pad = 22;
-    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const xs = pts.map(p => p[0]).concat([0]), ys = pts.map(p => p[1]).concat([0]);
     let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     if (x1 - x0 < 1e-9) { x0 -= 1; x1 += 1; }
     if (y1 - y0 < 1e-9) { y0 -= 1; y1 += 1; }
@@ -291,38 +545,28 @@ LAND</textarea>
     let s = '<rect x="0" y="0" width="320" height="200" fill="#fff"/>';
     for (let g = 0; g <= 8; g++) s += '<line x1="' + (g * 40) + '" y1="0" x2="' + (g * 40) + '" y2="200" stroke="#F0F4FB"/>';
     for (let g = 0; g <= 5; g++) s += '<line x1="0" y1="' + (g * 40) + '" x2="320" y2="' + (g * 40) + '" stroke="#F0F4FB"/>';
-    s += '<polyline fill="none" stroke="#1F4B8E" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4" points="' + pts.map(p => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ") + '"/>';
+    if (pts.length > 1) {
+      s += '<polyline fill="none" stroke="#1F4B8E" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4" points="' + pts.map(p => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join(" ") + '"/>';
+    }
     const dot = (p, r, c) => '<circle cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="' + r + '" fill="' + c + '" stroke="#fff" stroke-width="2"/>';
-    pts.slice(1).forEach(p => { s += dot(p, 4.5, "#1F4B8E"); });
-    s += dot(pts[0], 6, "#D9480F");
-    s += '<text x="8" y="192" font-size="10" fill="#5A6578" font-family="DM Sans, sans-serif">orange = start (0, 0)</text>';
+    pts.slice(-60).forEach(p => { s += dot(p, 4, "#1F4B8E"); });
+    s += dot([0, 0], 6, "#D9480F");
+    s += dot(pts[pts.length - 1], 6.5, "#1F4B8E");
+    s += '<text x="8" y="192" font-size="10" fill="#5A6578" font-family="DM Sans, sans-serif">orange = base (0, 0)</text>';
     svg.innerHTML = s;
   }
 
-  function go() {
-    const outEl = document.getElementById("output");
-    try {
-      const prog = parse(lex(document.getElementById("src").value));
-      const diags = analyze(prog);
-      const notes = diags.map(d => d.text);
-      if (diags.some(d => d.err)) {
-        outEl.className = "err";
-        outEl.textContent = notes.join("\n") + "\n\nMission not run because of the errors above.";
-        return;
-      }
-      const r = run(prog);
-      outEl.className = "";
-      outEl.textContent = (notes.length ? notes.join("\n") + "\n\n" : "") + (r.out.join("\n") || "(nothing to run)");
-      draw(r.pts);
-    } catch (e) {
-      outEl.className = "err";
-      outEl.textContent = e.aero ? "syntax error on " + e.message : "Error: " + e.message;
-    }
+  function load() {
+    const key = $("example").value;
+    $("src").value = EXAMPLES[key];
+    if (key === "mission") $("battery").value = 200;
+    if (key === "tour" || key === "crash") $("battery").value = 1000;
+    go();
   }
 
-  document.getElementById("run").addEventListener("click", go);
-  document.getElementById("reset").addEventListener("click", () => { document.getElementById("src").value = EXAMPLE; go(); });
-  document.getElementById("src").addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") go(); });
-  go();
+  $("run").addEventListener("click", go);
+  $("example").addEventListener("change", load);
+  $("src").addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") go(); });
+  load();
 })();
 </script>

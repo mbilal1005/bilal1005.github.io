@@ -35,12 +35,12 @@ description: Things Bilal has built, from a NASA hackathon entry to a small prog
     <summary>
       <h3>AeroScript</h3>
       <p class="context">Programming language for drone flights</p>
-      <p class="pitch">A small language with its own grammar, static analysis that catches mistakes before takeoff, and an interpreter.</p>
+      <p class="pitch">A small language with its own grammar, a type checker that runs before takeoff, and an interpreter that reacts to events.</p>
       <ul class="tags" aria-label="Tech"><li>Java</li><li>ANTLR4</li><li>Gradle</li></ul>
     </summary>
     <div class="more">
-      <p>You write a flight mission in AeroScript and the interpreter flies it in a simulation. Before anything runs, the static analysis checks the program for things like flying below ground, dividing by zero or ending the mission with the drone still in the air.</p>
-      <p>There is a version running in the browser where you can write a mission and see what the checks catch.</p>
+      <p>You write a mission as stages that hand over to each other, and the interpreter flies it in a simulation with battery use for every action. The drone reacts to low battery, obstacles and messages from the operator, and a type checker rejects programs like moving to a number before anything runs.</p>
+      <p>There is a version running in the browser where you can run a mission, send it events and see the route.</p>
       <div class="btn-row">
         <a class="btn primary" href="/projects/aeroscript/">Read more and try it</a>
         <a class="btn" href="https://github.com/mbilal1005/Aeroscript_">Code</a>
