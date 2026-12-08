@@ -1,0 +1,75 @@
+---
+layout: project
+title: Classifiers from scratch
+description: "Linear models and a neural network written by hand in NumPy, tuned and compared on the same data."
+---
+  <header class="page-head">
+    <h1>Classifiers from scratch</h1>
+    <p class="context">Machine learning course, University of Oslo</p>
+    <p class="lede">Linear regression, logistic regression, softmax and a small neural network, all written by hand with NumPy. Each one is tuned on a validation set and tested on data it has never seen, so you can see what a hidden layer actually buys you.</p>
+    <div class="facts">
+      <div><span>Built with</span><strong>Python, NumPy, matplotlib</strong></div>
+      <div><span>Course</span><strong>IN3050/IN4050, UiO</strong></div>
+      <div><span>Code</span><strong><a href="https://github.com/mbilal1005/classifiers-from-scratch">GitHub</a></strong></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="data-h">
+    <h2 id="data-h">The problem</h2>
+    <p>2 000 points in 2D, drawn from five clusters. One cluster is wide and overlaps the rest, two are small and tight. There are two tasks: tell clusters 3 and 4 apart from the other three (binary), and say which of the five clusters a point comes from (multi-class).</p>
+    <p>The binary task is the interesting one. Clusters 3 and 4 sit between the others, so no straight line can separate them.</p>
+  </section>
+
+  <section aria-labelledby="built-h">
+    <h2 id="built-h">What I built</h2>
+    <ol class="flow">
+      <li><strong>Linear models.</strong> Linear regression used as a classifier, logistic regression with cross-entropy loss, and one-vs-rest and softmax versions for five classes. Gradient descent and early stopping are written by hand.</li>
+      <li><strong>A neural network.</strong> A multi-layer perceptron with one hidden layer and backpropagation, first with a linear output and then with logistic and softmax outputs.</li>
+      <li><strong>Tuning.</strong> Learning rate, number of hidden nodes and the early-stopping tolerance are chosen on the validation set. Scaling is fitted on the training data only.</li>
+      <li><strong>Testing.</strong> The best settings for each model are run once on the test set, with accuracy, precision, recall and confusion matrices.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="res-h">
+    <h2 id="res-h">What the hidden layer buys you</h2>
+    <div class="compare" role="group" aria-label="Test accuracy on the binary task">
+      <div><strong>72.8 %</strong><span>Logistic regression, binary task, test set</span></div>
+      <div><strong>90.2 %</strong><span>Neural network with 12 hidden nodes, same task</span></div>
+    </div>
+    <div class="fig-pair">
+      <figure>
+        <img src="logreg-binary.png" alt="Logistic regression draws one straight line through the data and misclassifies many points" width="824" height="660" loading="lazy">
+        <figcaption>Logistic regression can only draw a straight line.</figcaption>
+      </figure>
+      <figure>
+        <img src="mlp-binary.png" alt="The neural network draws two closed regions around the two small clusters" width="824" height="660" loading="lazy">
+        <figcaption>The network draws a region around each small cluster.</figcaption>
+      </figure>
+    </div>
+    <p>On the five-class task the gap is much smaller. Most of the errors come from the wide cluster that overlaps everything, and no model can fix that.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Test accuracy</th><th>Binary</th><th>Five classes</th></tr></thead>
+        <tbody>
+          <tr><td>Linear regression</td><td>0.726</td><td></td></tr>
+          <tr><td>Logistic regression / one-vs-rest</td><td>0.728</td><td>0.830</td></tr>
+          <tr><td>Softmax regression</td><td></td><td>0.832</td></tr>
+          <tr><td>Neural network</td><td><strong>0.902</strong></td><td><strong>0.838</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure>
+      <img src="mlp-multi.png" alt="Decision regions of the neural network for all five clusters" width="824" height="660" loading="lazy">
+      <figcaption>The neural network on all five classes. The green cluster is spread across the whole plot.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="learn-h">
+    <h2 id="learn-h">Something I didn't expect</h2>
+    <p>Scaling the inputs mattered more than any other setting. Without it, linear regression needed thousands of epochs and blew up with a learning rate of 0.2. With standard scaling it reached the same accuracy after a single epoch.</p>
+  </section>
+
+  <div class="next">
+    <a href="../pdf-rag/">Previous: PDF RAG app</a>
+    <a href="../tsp-genetic-algorithm/">Next: Travelling salesman</a>
+  </div>

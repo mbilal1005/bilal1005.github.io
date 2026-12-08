@@ -1,0 +1,68 @@
+---
+layout: project
+title: Travelling salesman with a genetic algorithm
+description: "The shortest round trip through 24 European cities, solved with exhaustive search, hill climbing and a genetic algorithm."
+---
+  <header class="page-head">
+    <h1>Travelling salesman</h1>
+    <p class="context">AI course, University of Oslo</p>
+    <p class="lede">What is the shortest trip that visits 24 European cities and comes back home? I solved it three ways: trying every possible route, a hill climber, and a genetic algorithm that breeds better routes over generations.</p>
+    <div class="facts">
+      <div><span>Built with</span><strong>Python, NumPy, matplotlib</strong></div>
+      <div><span>Course</span><strong>IN3050, UiO</strong></div>
+      <div><span>Code</span><strong><a href="https://github.com/mbilal1005/tsp-genetic-algorithm">GitHub</a></strong></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="why-h">
+    <h2 id="why-h">Why not just try every route</h2>
+    <p>For 10 cities there are 362 880 routes, and checking all of them takes about a second. Every extra city multiplies the work, so all 24 cities would take around 2 billion years on my laptop. That's why you need something smarter.</p>
+    <div class="compare" role="group" aria-label="Time to solve 24 cities">
+      <div><strong>2 billion years</strong><span>Trying every route for 24 cities</span></div>
+      <div><strong>5 seconds</strong><span>One run of the genetic algorithm</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How the genetic algorithm works</h2>
+    <ol class="flow">
+      <li><strong>Start.</strong> A population of random routes.</li>
+      <li><strong>Pick parents.</strong> Three random routes compete, and the shortest one gets to be a parent.</li>
+      <li><strong>Combine.</strong> Two parents make two children with partially mapped crossover, which keeps many of the city pairs that are next to each other in the parents.</li>
+      <li><strong>Mutate.</strong> A random part of each child's route is reversed. That only breaks two links, so a good route stays mostly good.</li>
+      <li><strong>Keep the best.</strong> Parents and children compete together, and the shortest routes go on to the next generation.</li>
+    </ol>
+    <figure>
+      <img src="ga-curves.png" alt="Average best route length falls quickly over the first 200 generations for population sizes 10, 50 and 100" width="590" height="456" loading="lazy">
+      <figcaption>Average best route over 20 runs. With 50 or 100 routes it is mostly done after 200 generations.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="res-h">
+    <h2 id="res-h">Results</h2>
+    <p>For 10 cities the genetic algorithm found the optimal route in all 20 runs, while checking about 10 000 routes instead of 362 880. The hill climber, which just swaps two cities until nothing helps, often got stuck on a worse route.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>24 cities, 20 runs</th><th>Best</th><th>Average</th><th>Worst</th></tr></thead>
+        <tbody>
+          <tr><td>Hill climbing</td><td>12&nbsp;612&nbsp;km</td><td>13&nbsp;867&nbsp;km</td><td>15&nbsp;019&nbsp;km</td></tr>
+          <tr><td>Genetic algorithm, 100 routes</td><td><strong>12&nbsp;287&nbsp;km</strong></td><td><strong>12&nbsp;396&nbsp;km</strong></td><td><strong>12&nbsp;691&nbsp;km</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fig-pair">
+      <figure>
+        <img src="tour-24.jpg" alt="Map of Europe with the 12 287 km route found by the genetic algorithm" width="829" height="816" loading="lazy">
+        <figcaption>Best route from the genetic algorithm, 12 287 km.</figcaption>
+      </figure>
+      <figure>
+        <img src="hill-climbing-24.jpg" alt="Map of Europe with a route found by the hill climber" width="829" height="816" loading="lazy">
+        <figcaption>A route from the hill climber.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="next">
+    <a href="../classifiers/">Previous: Classifiers from scratch</a>
+    <a href="/projects/">All projects</a>
+  </div>
