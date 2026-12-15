@@ -476,7 +476,7 @@ ScanArea {
 
   function refresh() {
     const s = drone.state, cur = drone.current();
-    $("status").textContent = "Active: " + (cur ? cur.name : "none") + " · battery " + f2(s.bat) + " · altitude " + f2(s.alt);
+    $("status").textContent = "Active: " + (cur ? cur.name : "none") + " | battery " + f2(s.bat) + " | altitude " + f2(s.alt);
     draw(s.path);
   }
 
