@@ -41,7 +41,7 @@
     return cache[name];
   }
 
-  // ------------------------------------------------------------ text
+  // text
   function renderAnswer() {
     const f = d.facts, L = d.seasons[year];
     const area = d.name;
@@ -77,7 +77,7 @@
     $("fs-brief").innerHTML = items.map((x) => "<li>" + x + "</li>").join("");
   }
 
-  // ------------------------------------------------------------ map
+  // map
   function lastDay() {
     const p = d.calendar.last_data_day.split("-").map(Number);
     return { y: p[0], m: p[1], d: p[2] };
@@ -163,7 +163,7 @@
       (lowq ? " and " + fmt(lowq) + " where reliability is low" : "") + ".";
   }
 
-  // ------------------------------------------------------------ calendar
+  // calendar
   const INFERNO = [[0, "#000004"], [0.13, "#1b0c41"], [0.25, "#4a0c6b"], [0.38, "#781c6d"], [0.5, "#a52c60"],
     [0.63, "#cf4446"], [0.75, "#ed6925"], [0.88, "#fb9b06"], [0.94, "#f7d13d"], [1, "#fcffa4"]];
   function inferno(t) {
@@ -234,7 +234,7 @@
       "<strong>Squares outlined in light blue were unusually active for that time of year</strong> (" + nAnom + " in total). Hover a square for the number.";
   }
 
-  // ------------------------------------------------------------ right now
+  // right now
   function renderNow() {
     const n = d.now, ld = lastDay();
     const lm = n.last_month.split("-").map(Number);
@@ -255,7 +255,7 @@
         "Compared with the same month in earlier years.");
   }
 
-  // ------------------------------------------------------------ yearly chart
+  // yearly chart
   function renderYears() {
     const years = {};
     d.months.forEach((m, i) => {
@@ -294,7 +294,7 @@
       '<span><i class="line" style="background:' + C_MODIS + '"></i>Older satellite only (MODIS)</span>';
   }
 
-  // ------------------------------------------------------------ downloads
+  // downloads
   function download(name, text, type) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type }));
@@ -319,7 +319,7 @@
     if (p[year]) download("fire_profile_" + region + ".html", p[year], "text/html");
   });
 
-  // ------------------------------------------------------------ state
+  // state
   function setChecked(group, attr, value) {
     group.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset[attr] === value)));
   }
