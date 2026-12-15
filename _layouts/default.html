@@ -23,7 +23,7 @@
 {% include nav.html %}
 {{ content }}
 {% include footer.html %}
-{% for s in page.scripts %}<script src="{{ s }}" defer></script>
+{% for s in page.scripts %}<script src="{{ s }}?v={{ site.time | date: '%s' }}" defer></script>
 {% endfor %}
 </body>
 </html>
