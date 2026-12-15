@@ -30,6 +30,12 @@
 
   var fmt = function (n) { return n.toLocaleString("en").replace(/,/g, " "); };
 
+  function showTotal(v) {
+    if (v === null || v === undefined) return;
+    sofar.innerHTML = "<strong></strong> " + (v === 1 ? "package" : "packages") + " delivered so far";
+    sofar.querySelector("strong").textContent = fmt(v);
+  }
+
   function place(path, frac) {
     var p = path.getPointAtLength(path.getTotalLength() * frac);
     box.setAttribute("transform", "translate(" + p.x + " " + p.y + ")");
@@ -66,7 +72,10 @@
 
   function ask(kind) {
     return fetch(COUNTER + "/" + kind + "/" + NS + "/" + KEY)
-      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) {
+        if (r.status === 404 && kind === "get") return { value: 0 };
+        return r.ok ? r.json() : null;
+      })
       .then(function (d) { return d && typeof d.value === "number" ? d.value : null; })
       .catch(function () { return null; });
   }
@@ -126,6 +135,7 @@
     if (value) {
       countEl.innerHTML = "Package no. <strong></strong> delivered to this site";
       countEl.querySelector("strong").textContent = fmt(value);
+      showTotal(value);
     } else {
       countEl.textContent = "Your package has been delivered";
     }
@@ -136,7 +146,6 @@
   again.addEventListener("click", run);
   openBtn.addEventListener("click", function () {
     openBtn.hidden = true;
-    sofar.hidden = true;
     openBtn.setAttribute("aria-expanded", "true");
     body.hidden = false;
     run();
@@ -146,7 +155,7 @@
   var seen = false;
   try { seen = sessionStorage.getItem("pk-seen") === "1"; } catch (e) {}
   ask("get").then(function (v) {
-    if (v) sofar.textContent = fmt(v) + (v === 1 ? " package" : " packages") + " delivered so far";
+    showTotal(v);
   });
   if (seen) openBtn.textContent = "Track my package";
 })();
