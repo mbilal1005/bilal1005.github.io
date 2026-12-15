@@ -180,8 +180,8 @@
       puzzle = { id, fen, moves: moves.split(" "), rating, themes };
       const side = parseFen(fen).side === "w" ? "Black" : "White";
       $("pz-title").textContent = title(themes, Math.floor(puzzle.moves.length / 2));
-      $("pz-move").innerHTML = side + " to move · rated " + rating +
-        ' · <a href="https://lichess.org/training/' + id + '">puzzle ' + id + "</a>";
+      $("pz-move").innerHTML = side + " to move | rated " + rating +
+        ' | <a href="https://lichess.org/training/' + id + '">puzzle ' + id + "</a>";
       $("pz-hint").addEventListener("click", () => {
         if (done || busy || turn !== playerColor) return;
         selected = null;

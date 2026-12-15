@@ -14,10 +14,7 @@ body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column;
   font-family: "DM Sans", system-ui, sans-serif;
   font-size: 17px; line-height: 1.65; color: var(--ink);
-  background:
-    radial-gradient(900px 500px at 12% -10%, #DCE8FB 0%, transparent 60%),
-    var(--tint);
-  background-attachment: fixed;
+  background: var(--tint);
 }
 body > main { flex: 1 0 auto; width: 100%; }
 a { color: var(--blue); text-underline-offset: 3px; }
@@ -87,12 +84,6 @@ ul.plain li { margin-bottom: 6px; }
 .portrait img {
   width: 280px; height: 280px; border-radius: 50%; object-fit: cover;
   border: 6px solid #fff; box-shadow: 0 2px 0 var(--soft), 0 18px 40px -18px rgba(31,75,142,.45);
-}
-.portrait .note {
-  position: absolute; right: -18px; bottom: 8px;
-  font-family: "Permanent Marker", cursive; font-size: 18px; color: var(--blue);
-  background: #fff; padding: 6px 12px; border-radius: 10px; transform: rotate(4deg);
-  box-shadow: 0 6px 16px -8px rgba(31,75,142,.35);
 }
 
 /* Buttons */
@@ -172,16 +163,9 @@ pre {
   overflow-x: auto; font-size: 14px; line-height: 1.55; margin: 12px 0 14px;
 }
 p code, li code, td code { font-size: 0.9em; background: #fff; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); }
-.flow { list-style: none; padding: 0; margin: 14px 0; counter-reset: step; }
-.flow li {
-  counter-increment: step; position: relative; padding: 12px 16px 12px 52px; margin-bottom: 8px;
-  background: #fff; border: 1px solid var(--line); border-radius: 12px;
-}
-.flow li::before {
-  content: counter(step); position: absolute; left: 16px; top: 12px;
-  width: 24px; height: 24px; border-radius: 50%; background: var(--soft); color: var(--blue-deep);
-  font-size: 13px; font-weight: 700; display: grid; place-items: center;
-}
+.flow { padding-left: 24px; margin: 14px 0; }
+.flow li { margin-bottom: 10px; padding-left: 4px; }
+.flow li::marker { color: var(--blue); font-weight: 700; }
 .note { font-size: 15px; color: var(--muted); }
 .next {
   margin: 72px 0 0; padding: 28px 0 24px; border-top: 1px solid var(--soft);
@@ -258,7 +242,6 @@ p code, li code, td code { font-size: 0.9em; background: #fff; padding: 1px 5px;
   .hero { grid-template-columns: 1fr; padding: 32px 20px 16px; gap: 28px; }
   .portrait { order: -1; justify-self: start; }
   .portrait img { width: 150px; height: 150px; border-width: 4px; }
-  .portrait .note { font-size: 15px; right: -70px; bottom: 6px; }
   .hero p { font-size: 18px; }
   .proj summary { padding: 18px 48px 18px 18px; }
   .proj summary::after { right: 20px; }
