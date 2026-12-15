@@ -217,12 +217,12 @@ p code, li code, td code { font-size: 0.9em; background: #fff; padding: 1px 5px;
 /* Daily puzzle */
 .puzzle { display: grid; grid-template-columns: minmax(0, 360px) 1fr; gap: 28px; align-items: start; }
 .board {
-  display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; width: 100%;
+  display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 1; width: 100%;
   border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px -18px rgba(31,75,142,.6); user-select: none;
 }
 .sq {
   position: relative; border: 0; padding: 0; margin: 0; font: inherit; cursor: pointer;
-  display: grid; place-items: center; background: #EEF2F8;
+  display: grid; place-items: center; background: #EEF2F8; min-width: 0; min-height: 0; overflow: hidden;
 }
 .sq.dark { background: #8CA6CC; }
 .sq img { width: 88%; height: 88%; pointer-events: none; }
