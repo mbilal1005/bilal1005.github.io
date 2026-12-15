@@ -13,7 +13,7 @@
   var COUNTER = "https://abacus.jasoncameron.dev";
   var NS = "bilalhussain-no", KEY = "packages";
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var playing = false, counted = null;
+  var playing = false;
 
   function clock(offsetMin) {
     var d = new Date(Date.now() + offsetMin * 60000);
@@ -80,24 +80,13 @@
       .catch(function () { return null; });
   }
 
-  function count() {
-    if (counted) return counted;
-    var seen = false;
-    try { seen = sessionStorage.getItem("pk-seen") === "1"; } catch (e) {}
-    counted = ask(seen ? "get" : "hit").then(function (v) {
-      if (v !== null) { try { sessionStorage.setItem("pk-seen", "1"); } catch (e) {} }
-      return v;
-    });
-    return counted;
-  }
-
   async function run() {
     if (playing) return;
     playing = true;
     again.hidden = true;
     countEl.textContent = "";
     reset();
-    var n = count();
+    var n = ask("hit");
 
     stops[0].classList.add("done");
     addLine(clock(0), "Picked up in Shenzhen");
@@ -152,10 +141,8 @@
   });
   reset();
 
-  var seen = false;
-  try { seen = sessionStorage.getItem("pk-seen") === "1"; } catch (e) {}
   ask("get").then(function (v) {
     showTotal(v);
   });
-  if (seen) openBtn.textContent = "Track my package";
+
 })();
