@@ -1,0 +1,337 @@
+---
+layout: project
+title: Chess
+description: "Two-player chess with check, checkmate, stalemate, castling, en passant and promotion. Built in Python and Pygame, playable here in the browser."
+---
+<style>
+  .chess { display: grid; grid-template-columns: minmax(0, 480px) 1fr; gap: 24px; align-items: start; margin: 14px 0 6px; }
+  .cboard {
+    display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 1; width: 100%;
+    border-radius: 10px; overflow: hidden; user-select: none; touch-action: none;
+    box-shadow: 0 10px 30px -18px rgba(31,75,142,.6); position: relative;
+  }
+  .csq { position: relative; display: grid; place-items: center; background: #E5E4C8; cursor: pointer; }
+  .csq.dark { background: #3C5F87; }
+  .csq.last { background: #7BBBE3; }
+  .csq.dark.last { background: #2B77BF; }
+  .csq.check { background: #C84646 !important; }
+  .csq.move { background: #C86464; }
+  .csq.dark.move { background: #C84646; }
+  .csq.sel { box-shadow: inset 0 0 0 4px var(--ember); }
+  .csq img { width: 86%; height: 86%; pointer-events: none; }
+  .csq img.lift { opacity: .25; }
+  .ghost { position: fixed; pointer-events: none; z-index: 50; transform: translate(-50%, -50%); }
+  .cside h3 { margin: 0 0 4px; font-size: 21px; }
+  .cside .turn { color: var(--muted); margin: 0 0 14px; }
+  .cside .status { font-weight: 500; min-height: 1.6em; margin: 0 0 12px; }
+  .cside .status.end { color: var(--ember); }
+  .moves { font-size: 14px; color: var(--muted); max-height: 180px; overflow: auto; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+  @media (max-width: 820px) { .chess { grid-template-columns: 1fr; } }
+</style>
+
+  <header class="page-head">
+    <h1>Chess</h1>
+    <p class="context">Two-player chess, written in Python with Pygame</p>
+    <p class="lede">A full game of chess for two people on the same computer. You drag the pieces, the squares you can move to light up, and the game stops you from leaving your own king in check.</p>
+    <div class="facts">
+      <div><span>Built with</span><strong>Python, Pygame</strong></div>
+      <div><span>Players</span><strong>Two, on the same screen</strong></div>
+      <div><span>Code</span><strong><a href="https://github.com/mbilal1005/Chess">GitHub</a></strong></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="play-h">
+    <h2 id="play-h">Play it</h2>
+    <p>Drag a piece, or click it and then click where it should go. White starts.</p>
+    <div class="chess">
+      <div class="cboard" id="cboard" role="grid" aria-label="Chess board"></div>
+      <div class="cside">
+        <h3 id="cturn">White to move</h3>
+        <p class="status" id="cstatus" role="status" aria-live="polite"></p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="cundo">Undo</button>
+          <button type="button" class="btn" id="cflip">Flip board</button>
+          <button type="button" class="btn primary" id="cnew">New game</button>
+        </div>
+        <ol class="moves" id="cmoves"></ol>
+      </div>
+    </div>
+    <p class="note">This is a JavaScript copy of the game so it runs in the browser. The colours and the rules are the same as in the Python version.</p>
+  </section>
+
+  <section aria-labelledby="rules-h">
+    <h2 id="rules-h">What it handles</h2>
+    <ol class="flow">
+      <li><strong>Legal moves only.</strong> Every move is tried on a copy of the board first. If your own king would be in check afterwards, the move is thrown away.</li>
+      <li><strong>Check, checkmate and stalemate.</strong> The king in check turns red. If the player to move has no legal moves, the game is over: checkmate if the king is in check, stalemate if not.</li>
+      <li><strong>Special moves.</strong> Castling on both sides (not out of, through or into check), en passant, and pawns that reach the last rank become queens.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How it's built</h2>
+    <p>The Python version is split into small classes. <code>Board</code> holds the squares and works out the moves for each piece, <code>Piece</code> has a subclass for every piece type, <code>Game</code> draws the board, and <code>Dragger</code> keeps track of the piece you are holding. The game loop in <code>main.py</code> turns mouse events into moves.</p>
+  </section>
+
+  <div class="next">
+    <a href="../game-of-life/">Previous: Game of Life</a>
+    <a href="../tetris/">Next: Tetris</a>
+  </div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var boardEl = $("cboard");
+  var state, history, flipped = false, selected = null, targets = [];
+  var NAMES = { p: "", n: "N", b: "B", r: "R", q: "Q", k: "K" };
+
+  function start() {
+    var back = ["r", "n", "b", "q", "k", "b", "n", "r"];
+    var b = [];
+    for (var r = 0; r < 8; r++) b.push(new Array(8).fill(null));
+    for (var c = 0; c < 8; c++) {
+      b[0][c] = { t: back[c], c: "b", moved: false };
+      b[1][c] = { t: "p", c: "b", moved: false };
+      b[6][c] = { t: "p", c: "w", moved: false };
+      b[7][c] = { t: back[c], c: "w", moved: false };
+    }
+    return { b: b, turn: "w", ep: null, last: null, over: null, log: [] };
+  }
+
+  function clone(s) {
+    return {
+      b: s.b.map(function (row) { return row.map(function (p) { return p && { t: p.t, c: p.c, moved: p.moved }; }); }),
+      turn: s.turn, ep: s.ep && { r: s.ep.r, c: s.ep.c }, last: s.last, over: s.over, log: s.log.slice()
+    };
+  }
+
+  var inside = function (r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; };
+
+  // moves without caring about check
+  function pseudo(s, r, c, attacksOnly) {
+    var p = s.b[r][c], out = [];
+    if (!p) return out;
+    var add = function (tr, tc, extra) { out.push(Object.assign({ fr: r, fc: c, tr: tr, tc: tc }, extra || {})); };
+    function line(dirs, slide) {
+      dirs.forEach(function (d) {
+        var tr = r + d[0], tc = c + d[1];
+        while (inside(tr, tc)) {
+          var q = s.b[tr][tc];
+          if (!q) add(tr, tc);
+          else { if (q.c !== p.c) add(tr, tc); break; }
+          if (!slide) break;
+          tr += d[0]; tc += d[1];
+        }
+      });
+    }
+    var straight = [[1, 0], [-1, 0], [0, 1], [0, -1]], diag = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+    if (p.t === "p") {
+      var dir = p.c === "w" ? -1 : 1;
+      if (!attacksOnly && inside(r + dir, c) && !s.b[r + dir][c]) {
+        add(r + dir, c);
+        if (!p.moved && !s.b[r + 2 * dir][c]) add(r + 2 * dir, c, { double: true });
+      }
+      [-1, 1].forEach(function (dc) {
+        var tr = r + dir, tc = c + dc;
+        if (!inside(tr, tc)) return;
+        var q = s.b[tr][tc];
+        if (attacksOnly || (q && q.c !== p.c)) add(tr, tc);
+        else if (!q && s.ep && s.ep.r === tr && s.ep.c === tc) add(tr, tc, { enPassant: true });
+      });
+    } else if (p.t === "n") {
+      [[-2, 1], [-1, 2], [1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1]].forEach(function (d) {
+        var tr = r + d[0], tc = c + d[1];
+        if (inside(tr, tc) && (!s.b[tr][tc] || s.b[tr][tc].c !== p.c)) add(tr, tc);
+      });
+    } else if (p.t === "b") line(diag, true);
+    else if (p.t === "r") line(straight, true);
+    else if (p.t === "q") line(straight.concat(diag), true);
+    else if (p.t === "k") {
+      line(straight.concat(diag), false);
+      if (!attacksOnly && !p.moved && !attacked(s, r, c, p.c)) {
+        var rk = s.b[r][7];
+        if (rk && rk.t === "r" && !rk.moved && !s.b[r][5] && !s.b[r][6] && !attacked(s, r, 5, p.c))
+          add(r, 6, { castle: 7 });
+        rk = s.b[r][0];
+        if (rk && rk.t === "r" && !rk.moved && !s.b[r][1] && !s.b[r][2] && !s.b[r][3] && !attacked(s, r, 3, p.c))
+          add(r, 2, { castle: 0 });
+      }
+    }
+    return out;
+  }
+
+  function attacked(s, r, c, color) {
+    for (var i = 0; i < 8; i++)
+      for (var j = 0; j < 8; j++) {
+        var p = s.b[i][j];
+        if (p && p.c !== color) {
+          var ms = pseudo(s, i, j, true);
+          for (var k = 0; k < ms.length; k++) if (ms[k].tr === r && ms[k].tc === c) return true;
+        }
+      }
+    return false;
+  }
+
+  function kingPos(s, color) {
+    for (var i = 0; i < 8; i++) for (var j = 0; j < 8; j++) {
+      var p = s.b[i][j];
+      if (p && p.t === "k" && p.c === color) return { r: i, c: j };
+    }
+  }
+
+  var inCheck = function (s, color) { var k = kingPos(s, color); return attacked(s, k.r, k.c, color); };
+
+  function apply(s, m) {
+    var n = clone(s), p = n.b[m.fr][m.fc], captured = n.b[m.tr][m.tc];
+    n.b[m.tr][m.tc] = p; n.b[m.fr][m.fc] = null;
+    if (m.enPassant) { captured = n.b[m.fr][m.tc]; n.b[m.fr][m.tc] = null; }
+    if (m.castle !== undefined) {
+      var rc = m.castle, nc = rc === 7 ? 5 : 3;
+      n.b[m.fr][nc] = n.b[m.fr][rc]; n.b[m.fr][rc] = null; n.b[m.fr][nc].moved = true;
+    }
+    if (p.t === "p" && (m.tr === 0 || m.tr === 7)) { p.t = "q"; m.promo = true; }
+    p.moved = true;
+    n.ep = m.double ? { r: (m.fr + m.tr) / 2, c: m.fc } : null;
+    n.last = m;
+    m.capture = !!captured;
+    n.turn = s.turn === "w" ? "b" : "w";
+    return n;
+  }
+
+  function legal(s, r, c) {
+    return pseudo(s, r, c, false).filter(function (m) { return !inCheck(apply(s, m), s.turn); });
+  }
+
+  function anyLegal(s) {
+    for (var i = 0; i < 8; i++) for (var j = 0; j < 8; j++) {
+      var p = s.b[i][j];
+      if (p && p.c === s.turn && legal(s, i, j).length) return true;
+    }
+    return false;
+  }
+
+  function notation(s, m, after) {
+    var p = s.b[m.fr][m.fc];
+    if (m.castle !== undefined) return m.castle === 7 ? "O-O" : "O-O-O";
+    var file = "abcdefgh", sq = file[m.tc] + (8 - m.tr);
+    var txt = p.t === "p" ? (m.capture ? file[m.fc] + "x" + sq : sq) : NAMES[p.t] + (m.capture ? "x" : "") + sq;
+    if (m.promo) txt += "=Q";
+    if (after.over && after.over.indexOf("Checkmate") === 0) txt += "#";
+    else if (inCheck(after, after.turn)) txt += "+";
+    return txt;
+  }
+
+  function play(m) {
+    history.push(state);
+    var before = state;
+    var after = apply(state, m);
+    if (!anyLegal(after)) {
+      after.over = inCheck(after, after.turn)
+        ? "Checkmate! " + (after.turn === "w" ? "Black" : "White") + " wins"
+        : "Stalemate, it's a draw";
+    }
+    after.log.push(notation(before, m, after));
+    state = after;
+    selected = null; targets = [];
+    render();
+  }
+
+  function render() {
+    boardEl.innerHTML = "";
+    var check = !state.over || state.over.indexOf("Checkmate") === 0 ? (inCheck(state, state.turn) ? kingPos(state, state.turn) : null) : null;
+    for (var vr = 0; vr < 8; vr++)
+      for (var vc = 0; vc < 8; vc++) {
+        var r = flipped ? 7 - vr : vr, c = flipped ? 7 - vc : vc;
+        var d = document.createElement("div");
+        d.className = "csq" + ((r + c) % 2 ? " dark" : "");
+        var L = state.last;
+        if (L && ((L.fr === r && L.fc === c) || (L.tr === r && L.tc === c))) d.className += " last";
+        if (targets.some(function (m) { return m.tr === r && m.tc === c; })) d.className += " move";
+        if (selected && selected.r === r && selected.c === c) d.className += " sel";
+        if (check && check.r === r && check.c === c) d.className += " check";
+        d.dataset.r = r; d.dataset.c = c;
+        var p = state.b[r][c];
+        if (p) {
+          var img = document.createElement("img");
+          img.src = "/assets/pieces/" + p.c + p.t.toUpperCase() + ".svg";
+          img.alt = "";
+          d.appendChild(img);
+        }
+        boardEl.appendChild(d);
+      }
+    $("cturn").textContent = state.over ? "Game over" : (state.turn === "w" ? "White" : "Black") + " to move";
+    var st = $("cstatus");
+    st.textContent = state.over || (inCheck(state, state.turn) ? "Check!" : "");
+    st.className = "status" + (state.over ? " end" : "");
+    var ml = $("cmoves"); ml.innerHTML = "";
+    for (var i = 0; i < state.log.length; i += 2) {
+      var li = document.createElement("li");
+      li.textContent = state.log[i] + (state.log[i + 1] ? "   " + state.log[i + 1] : "");
+      ml.appendChild(li);
+    }
+    ml.scrollTop = ml.scrollHeight;
+    $("cundo").disabled = !history.length;
+  }
+
+  function squareAt(x, y) {
+    var el = document.elementFromPoint(x, y);
+    while (el && el !== boardEl && !el.classList.contains("csq")) el = el.parentElement;
+    return el && el.classList && el.classList.contains("csq") ? { r: +el.dataset.r, c: +el.dataset.c } : null;
+  }
+
+  function tryMove(to) {
+    var m = targets.filter(function (t) { return t.tr === to.r && t.tc === to.c; })[0];
+    if (m) { play(m); return true; }
+    return false;
+  }
+
+  function pick(sq) {
+    var p = state.b[sq.r][sq.c];
+    if (p && p.c === state.turn) { selected = sq; targets = legal(state, sq.r, sq.c); }
+    else { selected = null; targets = []; }
+    render();
+  }
+
+  var drag = null;
+  boardEl.addEventListener("pointerdown", function (e) {
+    if (state.over) return;
+    var sq = squareAt(e.clientX, e.clientY);
+    if (!sq) return;
+    if (selected && tryMove(sq)) return;
+    var p = state.b[sq.r][sq.c];
+    pick(sq);
+    if (!p || p.c !== state.turn) return;
+    var size = boardEl.getBoundingClientRect().width / 8;
+    var g = document.createElement("img");
+    g.src = "/assets/pieces/" + p.c + p.t.toUpperCase() + ".svg";
+    g.className = "ghost"; g.style.width = g.style.height = size * 1.1 + "px";
+    g.style.left = e.clientX + "px"; g.style.top = e.clientY + "px";
+    document.body.appendChild(g);
+    var from = boardEl.children[(flipped ? 7 - sq.r : sq.r) * 8 + (flipped ? 7 - sq.c : sq.c)].querySelector("img");
+    if (from) from.classList.add("lift");
+    drag = { g: g, from: sq };
+    boardEl.setPointerCapture(e.pointerId);
+  });
+  boardEl.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    drag.g.style.left = e.clientX + "px"; drag.g.style.top = e.clientY + "px";
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    drag.g.remove();
+    var to = squareAt(e.clientX, e.clientY), from = drag.from;
+    drag = null;
+    if (to && (to.r !== from.r || to.c !== from.c) && tryMove(to)) return;
+    render();
+  }
+  boardEl.addEventListener("pointerup", endDrag);
+  boardEl.addEventListener("pointercancel", endDrag);
+
+  $("cnew").addEventListener("click", function () { state = start(); history = []; selected = null; targets = []; render(); });
+  $("cundo").addEventListener("click", function () { if (history.length) { state = history.pop(); selected = null; targets = []; render(); } });
+  $("cflip").addEventListener("click", function () { flipped = !flipped; render(); });
+
+  state = start(); history = [];
+  render();
+})();
+</script>

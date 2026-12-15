@@ -1,0 +1,203 @@
+---
+layout: project
+title: Pizza restaurant
+description: "A chef and a waiter as two Java threads sharing one table, with synchronized, wait() and notifyAll(). You can watch it run here."
+---
+<style>
+  .rest { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 14px; margin: 14px 0 0; }
+  .actor, .tablebox { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .actor h3, .tablebox h3 { margin: 0 0 2px; font-size: 18px; }
+  .actor .state { font-weight: 500; margin: 6px 0 2px; }
+  .actor .state.wait { color: var(--ember); }
+  .actor .state.busy { color: var(--blue); }
+  .actor .count { color: var(--muted); font-size: 14px; margin: 0; }
+  .actor label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 4px; }
+  .actor input[type=range] { width: 100%; accent-color: var(--blue); }
+  .slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0 6px; }
+  .slot { aspect-ratio: 1; border: 2px dashed #D5E0F1; border-radius: 50%; position: relative; }
+  .slot.full::after {
+    content: ""; position: absolute; inset: 8%; border-radius: 50%;
+    background: radial-gradient(circle at 35% 40%, #B42318 0 9%, transparent 10%),
+                radial-gradient(circle at 65% 35%, #B42318 0 8%, transparent 9%),
+                radial-gradient(circle at 55% 68%, #B42318 0 9%, transparent 10%),
+                #F4B860;
+    box-shadow: inset 0 0 0 5px #D9822B;
+  }
+  .tablebox .count { color: var(--muted); font-size: 14px; margin: 0; }
+  .runbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 0; }
+  .runbar .btn-row { margin: 0; }
+  .runbar span { color: var(--muted); font-size: 14px; }
+  #plog { height: 220px; overflow: auto; margin: 12px 0 0; }
+  @media (max-width: 820px) { .rest { grid-template-columns: 1fr 1fr; } .tablebox { grid-column: 1 / -1; order: -1; } }
+</style>
+
+  <header class="page-head">
+    <h1>Pizza restaurant</h1>
+    <p class="context">Two threads sharing one table, in Java</p>
+    <p class="lede">A chef and a waiter run at the same time as two separate threads. The chef puts pizzas on a table that holds five, and the waiter takes them off. The table makes sure they never touch it at the same time, and that each of them waits when there is nothing to do.</p>
+    <div class="facts">
+      <div><span>Built with</span><strong>Java threads</strong></div>
+      <div><span>Topic</span><strong>Monitors, wait() and notifyAll()</strong></div>
+      <div><span>Code</span><strong><a href="https://github.com/mbilal1005/pizza-restaurant">GitHub</a></strong></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="try-h">
+    <h2 id="try-h">Watch it run</h2>
+    <p>Press Start. Make the chef faster than the waiter and the table fills up until the chef has to wait. If the waiter is faster, it is the waiter who has to wait for pizzas.</p>
+    <div class="rest">
+      <div class="actor">
+        <h3>Chef</h3>
+        <p class="state" id="cstate">Not started</p>
+        <p class="count" id="ccount">0 of 10 pizzas made</p>
+        <label for="cspeed">Time per pizza: <span id="cms">500</span> ms</label>
+        <input type="range" id="cspeed" min="100" max="1500" step="50" value="500">
+      </div>
+      <div class="tablebox">
+        <h3>Table</h3>
+        <div class="slots" id="slots"></div>
+        <p class="count" id="tcount">0 of 5 places taken</p>
+      </div>
+      <div class="actor">
+        <h3>Waiter</h3>
+        <p class="state" id="wstate">Not started</p>
+        <p class="count" id="wcount">0 of 10 pizzas served</p>
+        <label for="wspeed">Time per pizza: <span id="wms">700</span> ms</label>
+        <input type="range" id="wspeed" min="100" max="1500" step="50" value="700">
+      </div>
+    </div>
+    <div class="runbar">
+      <div class="btn-row">
+        <button type="button" class="btn primary" id="pstart">Start</button>
+        <button type="button" class="btn" id="preset">Reset</button>
+      </div>
+      <span>The output below is the same as the Java program prints.</span>
+    </div>
+    <pre id="plog" aria-live="polite"></pre>
+    <p class="note">The browser has no real threads to show this with, so this page copies the same logic in JavaScript. The waiting and waking up works the same way as in the Java code.</p>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="flow">
+      <li><strong>The table is a monitor.</strong> <code>settPizza()</code> and <code>hentPizza()</code> are both <code>synchronized</code>, so only one thread can be inside the table at a time.</li>
+      <li><strong>Waiting.</strong> If the table is full, the chef calls <code>wait()</code> and sleeps until something changes. If it is empty, the waiter does the same. The check is in a <code>while</code> loop, so a thread that wakes up checks again before it goes on.</li>
+      <li><strong>Waking up.</strong> After every change the table calls <code>notifyAll()</code>, so the other thread gets a chance to continue.</li>
+    </ol>
+<pre>public synchronized void settPizza() throws InterruptedException {
+    while (pizzaer >= MAX) {
+        wait();
+    }
+    pizzaer++;
+    notifyAll();
+}</pre>
+  </section>
+
+  <div class="next">
+    <a href="../tetris/">Previous: Tetris</a>
+    <a href="/projects/">All projects</a>
+  </div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var MAX = 5, TOTAL = 10;
+  var run = 0, pizzas, waiting, made, served;
+
+  for (var i = 0; i < MAX; i++) { var d = document.createElement("div"); d.className = "slot"; $("slots").appendChild(d); }
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function wait() { return new Promise(function (r) { waiting.push(r); }); }
+  function notifyAll() { var w = waiting; waiting = []; w.forEach(function (r) { r(); }); }
+
+  function log(line) {
+    var el = $("plog");
+    el.textContent += line + "\n";
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function setState(who, text, cls) {
+    var el = $(who + "state");
+    el.textContent = text;
+    el.className = "state" + (cls ? " " + cls : "");
+  }
+
+  function draw() {
+    var slots = $("slots").children;
+    for (var i = 0; i < MAX; i++) slots[i].className = "slot" + (i < pizzas ? " full" : "");
+    $("tcount").textContent = pizzas + " of " + MAX + " places taken";
+    $("ccount").textContent = made + " of " + TOTAL + " pizzas made";
+    $("wcount").textContent = served + " of " + TOTAL + " pizzas served";
+  }
+
+  async function settPizza(id) {
+    while (pizzas >= MAX) {
+      setState("c", "Waiting, the table is full", "wait");
+      await wait();
+      if (id !== run) return false;
+    }
+    pizzas++; made++;
+    log("kokk: la på en pizza  ('" + pizzas + "' på bordet)");
+    draw();
+    notifyAll();
+    return true;
+  }
+
+  async function hentPizza(id) {
+    while (pizzas === 0) {
+      setState("w", "Waiting, the table is empty", "wait");
+      await wait();
+      if (id !== run) return false;
+    }
+    pizzas--; served++;
+    log("Servitør: hentet en pizza  ('" + pizzas + "' på bordet)");
+    draw();
+    notifyAll();
+    return true;
+  }
+
+  async function chef(id) {
+    for (var i = 0; i < TOTAL; i++) {
+      if (!(await settPizza(id))) return;
+      setState("c", "Making the next pizza", "busy");
+      await sleep(+$("cspeed").value);
+      if (id !== run) return;
+    }
+    setState("c", "Done");
+  }
+
+  async function waiter(id) {
+    for (var i = 0; i < TOTAL; i++) {
+      if (!(await hentPizza(id))) return;
+      setState("w", "Serving a pizza", "busy");
+      await sleep(+$("wspeed").value);
+      if (id !== run) return;
+    }
+    setState("w", "Done");
+  }
+
+  function reset() {
+    run++;
+    var old = waiting || [];
+    pizzas = 0; waiting = []; made = 0; served = 0;
+    old.forEach(function (r) { r(); });
+    $("plog").textContent = "";
+    setState("c", "Not started"); setState("w", "Not started");
+    $("pstart").disabled = false;
+    draw();
+  }
+
+  $("pstart").addEventListener("click", function () {
+    reset();
+    var id = run;
+    this.disabled = true;
+    log("$ java Main");
+    Promise.all([chef(id), waiter(id)]).then(function () { if (id === run) $("pstart").disabled = false; });
+  });
+  $("preset").addEventListener("click", reset);
+  $("cspeed").addEventListener("input", function () { $("cms").textContent = this.value; });
+  $("wspeed").addEventListener("input", function () { $("wms").textContent = this.value; });
+
+  reset();
+})();
+</script>
