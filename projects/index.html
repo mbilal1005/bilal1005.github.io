@@ -135,24 +135,94 @@ description: Things Bilal has built, from a NASA hackathon entry to a small prog
       <a class="tile" href="/projects/game-of-life/" data-open="game-of-life">
         <img src="/assets/thumbs/game-of-life.jpg" alt="" width="800" height="500" loading="lazy">
         <span class="tile-name">Game of Life</span>
-        <span class="tile-ctx">Conway's cellular automaton</span>
+        <span class="tile-ctx">In Python and Java</span>
       </a>
       <div class="detail" id="game-of-life" hidden>
         <h2>Game of Life</h2>
         <p class="context">Conway's cellular automaton</p>
         <img class="detail-img" src="/assets/thumbs/game-of-life.jpg" alt="A Game of Life grid a few generations in" width="800" height="500">
-        <p>A grid of cells that live or die from three rules about their neighbours. It is split into a cell, a grid and a world class, and each one has its own tests.</p>
+        <p>A grid of cells that live or die from three rules about their neighbours. I wrote it first in Python and then again in Java for IN1010. Both are split into a cell, a grid and a world class, and each one has its own tests.</p>
         <p>You can run it in the browser, step through generations and click cells to change them.</p>
-        <ul class="tags" aria-label="Tech"><li>Python</li></ul>
+        <ul class="tags" aria-label="Tech"><li>Python</li><li>Java</li></ul>
         <div class="btn-row">
           <a class="btn primary" href="/projects/game-of-life/">Read more and try it</a>
           <a class="btn" href="https://github.com/mbilal1005/Game-of-life">Code</a>
         </div>
       </div>
     </li>
+    <li>
+      <a class="tile" href="https://github.com/mbilal1005/pizza-restaurant" data-open="pizza-restaurant">
+        <img src="/assets/thumbs/pizza-restaurant.jpg" alt="" width="800" height="500" loading="lazy">
+        <span class="tile-name">Pizza restaurant</span>
+        <span class="tile-ctx">Two threads sharing one table</span>
+      </a>
+      <div class="detail" id="pizza-restaurant" hidden>
+        <h2>Pizza restaurant</h2>
+        <p class="context">Two threads sharing one table</p>
+        <img class="detail-img" src="/assets/thumbs/pizza-restaurant.jpg" alt="The program printing what the chef and the waiter do" width="800" height="500">
+        <p>A chef and a waiter run as two threads. The chef puts pizzas on a table that holds five, and the waiter takes them off. If the table is full the chef waits, and if it is empty the waiter waits.</p>
+        <p>The table is a monitor with <code>synchronized</code> methods, <code>wait()</code> and <code>notifyAll()</code>, so the threads never use it at the same time.</p>
+        <ul class="tags" aria-label="Tech"><li>Java</li><li>Threads</li></ul>
+        <div class="btn-row">
+          <a class="btn primary" href="https://github.com/mbilal1005/pizza-restaurant">Code on GitHub</a>
+        </div>
+      </div>
+    </li>
+    <li>
+      <a class="tile" href="https://github.com/mbilal1005/Chess" data-open="chess">
+        <img src="/assets/thumbs/chess.jpg" alt="" width="800" height="500" loading="lazy">
+        <span class="tile-name">Chess</span>
+        <span class="tile-ctx">Two-player chess with drag and drop</span>
+      </a>
+      <div class="detail" id="chess" hidden>
+        <h2>Chess</h2>
+        <p class="context">Two-player chess with drag and drop</p>
+        <img class="detail-img" src="/assets/thumbs/chess.jpg" alt="A chess game a few moves in" width="800" height="500">
+        <p>A full chess game for two players on the same computer. You drag the pieces, the legal squares light up, and moves that leave your own king in check are not allowed.</p>
+        <p>Castling and pawn promotion work too, and the last move is marked on the board.</p>
+        <ul class="tags" aria-label="Tech"><li>Python</li><li>Pygame</li></ul>
+        <div class="btn-row">
+          <a class="btn primary" href="https://github.com/mbilal1005/Chess">Code on GitHub</a>
+        </div>
+      </div>
+    </li>
+    <li>
+      <a class="tile" href="https://github.com/mbilal1005/Tetris" data-open="tetris">
+        <img src="/assets/thumbs/tetris.jpg" alt="" width="800" height="500" loading="lazy">
+        <span class="tile-name">Tetris</span>
+        <span class="tile-ctx">Tetris in about 150 lines</span>
+      </a>
+      <div class="detail" id="tetris" hidden>
+        <h2>Tetris</h2>
+        <p class="context">Tetris in about 150 lines</p>
+        <img class="detail-img" src="/assets/thumbs/tetris.jpg" alt="A Tetris board with pieces stacked at the bottom" width="800" height="500">
+        <p>Tetris with all seven pieces. You move with A and D, rotate with W, drop faster with S and drop straight down with space. Full lines disappear and give a point.</p>
+        <ul class="tags" aria-label="Tech"><li>Python</li><li>Pygame</li></ul>
+        <div class="btn-row">
+          <a class="btn primary" href="https://github.com/mbilal1005/Tetris">Code on GitHub</a>
+        </div>
+      </div>
+    </li>
+    <li>
+      <a class="tile" href="https://github.com/mbilal1005/Lahore-tourist-website" data-open="lahore">
+        <img src="/assets/thumbs/lahore.jpg" alt="" width="800" height="500" loading="lazy">
+        <span class="tile-name">Visit Lahore</span>
+        <span class="tile-ctx">Tourist guide website</span>
+      </a>
+      <div class="detail" id="lahore" hidden>
+        <h2>Visit Lahore</h2>
+        <p class="context">Tourist guide website</p>
+        <img class="detail-img" src="/assets/thumbs/lahore.jpg" alt="Pages for shopping and events in the Lahore guide" width="800" height="500">
+        <p>A tourist guide for Lahore with pages for restaurants, food, shopping, hotels, cinemas, events and practical information, plus a blog and a booking page.</p>
+        <p>Built with plain HTML, CSS and JavaScript, with no framework.</p>
+        <ul class="tags" aria-label="Tech"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+        <div class="btn-row">
+          <a class="btn primary" href="https://github.com/mbilal1005/Lahore-tourist-website">Code on GitHub</a>
+        </div>
+      </div>
+    </li>
   </ul>
 
-  <p class="side-note">Other stuff like a chess game and Tetris is on <a href="https://github.com/mbilal1005">my GitHub</a> too.</p>
 </main>
 
 <dialog class="modal" id="modal" aria-labelledby="modal-title">

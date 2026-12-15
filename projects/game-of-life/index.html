@@ -1,7 +1,7 @@
 ---
 layout: project
 title: Game of Life
-description: "Conway's Game of Life built from cells, a grid and a world, with tests for each part. Runs in the browser too."
+description: "Conway's Game of Life in Python and Java, built from cells, a grid and a world, with tests for each part. Runs in the browser too."
 ---
 <style>
   .life { margin: 14px 0 6px; }
@@ -16,10 +16,11 @@ description: "Conway's Game of Life built from cells, a grid and a world, with t
 
   <header class="page-head">
     <h1>Game of Life</h1>
-    <p class="context">Conway's cellular automaton, written in Python</p>
+    <p class="context">Conway's cellular automaton, written in Python and in Java</p>
     <p class="lede">A grid of cells that are either alive or dead. Every generation each cell looks at its eight neighbours and lives, dies or comes alive from three simple rules. Out of that you get patterns that move, blink and grow.</p>
     <div class="facts">
-      <div><span>Built with</span><strong>Python</strong></div>
+      <div><span>Built with</span><strong>Python, Java</strong></div>
+      <div><span>Course</span><strong>IN1010, UiO (Java)</strong></div>
       <div><span>Tests</span><strong>One test file per class</strong></div>
       <div><span>Code</span><strong><a href="https://github.com/mbilal1005/Game-of-life">GitHub</a></strong></div>
     </div>
@@ -40,7 +41,7 @@ description: "Conway's Game of Life built from cells, a grid and a world, with t
         <span class="count" id="count" aria-live="polite"></span>
       </div>
     </div>
-    <p class="note">This is a JavaScript copy of the same rules so it can run here. The original prints each generation to the terminal.</p>
+    <p class="note">This is a JavaScript copy of the same rules so it can run here. The Python and Java versions print each generation to the terminal.</p>
   </section>
 
   <section aria-labelledby="rules-h">
@@ -55,7 +56,7 @@ description: "Conway's Game of Life built from cells, a grid and a world, with t
 
   <section aria-labelledby="how-h">
     <h2 id="how-h">How it's built</h2>
-    <p>The program is split into three classes that each do one thing.</p>
+    <p>I wrote it first in Python and then again in Java for IN1010. Both versions are split into the same three classes, and each class has its own test file.</p>
     <ol class="flow">
       <li><strong>Celle.</strong> Knows if it is alive, keeps a list of its neighbours and counts how many of them are alive.</li>
       <li><strong>Rutenett.</strong> Builds the grid, fills it with random cells and connects every cell to the neighbours around it.</li>
