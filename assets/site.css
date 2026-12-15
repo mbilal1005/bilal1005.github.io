@@ -216,6 +216,11 @@ p code, li code, td code { font-size: 0.9em; background: #fff; padding: 1px 5px;
 
 /* Package through customs */
 .parcel-intro { color: var(--muted); margin: 0 0 6px; max-width: 40em; }
+.parcel-start { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 14px 0 0; }
+.parcel-sofar { color: var(--muted); font-size: 15px; }
+.parcel-body { animation: parcel-open .4s ease-out; }
+@keyframes parcel-open { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .parcel-body { animation: none; } }
 .route { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 14px; margin: 14px 0 0; }
 .route svg { display: block; width: 100%; height: auto; overflow: visible; }
 .route .leg { fill: none; stroke: #C9D8F0; stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }
@@ -225,6 +230,7 @@ p code, li code, td code { font-size: 0.9em; background: #fff; padding: 1px 5px;
 #pk-box rect { fill: #D9A066; stroke: #9C6B3C; stroke-width: 2; }
 #pk-box path { fill: none; stroke: #9C6B3C; stroke-width: 2; }
 #pk-stamp { opacity: 0; }
+#pk-scan { opacity: 0; stroke: #1B7F4B; stroke-width: 2; }
 #pk-stamp rect { fill: none; stroke: var(--ember); stroke-width: 3; }
 #pk-stamp text { fill: var(--ember); font-family: "Permanent Marker", cursive; font-size: 20px; letter-spacing: 1px; }
 .stops { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin: 6px 0 0; }

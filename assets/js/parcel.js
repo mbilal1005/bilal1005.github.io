@@ -4,6 +4,12 @@
   var $ = function (id) { return document.getElementById(id); };
   var air = $("pk-air"), road = $("pk-road"), box = $("pk-box"), stamp = $("pk-stamp");
   var track = $("pk-track"), countEl = $("pk-count"), again = $("pk-again");
+  var openBtn = $("pk-open"), body = $("pk-body"), sofar = $("pk-sofar"), scan = $("pk-scan");
+  var CONTENTS = [
+    "a chess clock", "two phone cases", "a mechanical keyboard", "one pair of socks",
+    "a Rubik's cube", "a USB-C cable (another one)", "a mousepad with a cat on it",
+    "three rolls of tape", "a desk lamp", "a book about Java"
+  ];
   var COUNTER = "https://abacus.jasoncameron.dev";
   var NS = "bilalhussain-no", KEY = "packages";
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,6 +27,8 @@
     li.lastChild.textContent = text;
     track.appendChild(li);
   }
+
+  var fmt = function (n) { return n.toLocaleString("en").replace(/,/g, " "); };
 
   function place(path, frac) {
     var p = path.getPointAtLength(path.getTotalLength() * frac);
@@ -56,15 +64,21 @@
     place(air, 0);
   }
 
+  function ask(kind) {
+    return fetch(COUNTER + "/" + kind + "/" + NS + "/" + KEY)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return d && typeof d.value === "number" ? d.value : null; })
+      .catch(function () { return null; });
+  }
+
   function count() {
     if (counted) return counted;
     var seen = false;
     try { seen = sessionStorage.getItem("pk-seen") === "1"; } catch (e) {}
-    var url = COUNTER + (seen ? "/get/" : "/hit/") + NS + "/" + KEY;
-    counted = fetch(url).then(function (r) { return r.json(); }).then(function (d) {
-      try { sessionStorage.setItem("pk-seen", "1"); } catch (e) {}
-      return d && typeof d.value === "number" ? d.value : null;
-    }).catch(function () { return null; });
+    counted = ask(seen ? "get" : "hit").then(function (v) {
+      if (v !== null) { try { sessionStorage.setItem("pk-seen", "1"); } catch (e) {} }
+      return v;
+    });
     return counted;
   }
 
@@ -84,20 +98,34 @@
     air.classList.add("done"); stops[1].classList.add("done");
 
     addLine(clock(1), "Arrived at customs in Oslo");
-    await pause(700);
+    await pause(500);
+    addLine(clock(1), "Going through the scanner");
+    scan.style.opacity = 1;
+    await tween(1500, function (k) {
+      var y = 58 + 24 * Math.abs(Math.sin(k * Math.PI * 2));
+      scan.setAttribute("y1", y); scan.setAttribute("y2", y);
+    });
+    scan.style.opacity = 0;
+    addLine(clock(1), "Opened for a closer look");
+    await tween(700, function (k) {
+      var x = 320 + Math.sin(k * Math.PI * 8) * 3 * (1 - k);
+      box.setAttribute("transform", "translate(" + x + " 86)");
+    });
+    await pause(400);
+    var what = CONTENTS[Math.floor(Math.random() * CONTENTS.length)];
+    addLine(clock(2), "Contents: " + what + ". Checked by Bilal.");
     await tween(300, function (k) { setStamp(1.8 - .8 * k, k); });
-    addLine(clock(1), "Checked by Bilal. Nothing to declare.");
     await pause(900);
 
-    addLine(clock(2), "Out for delivery");
+    addLine(clock(3), "Out for delivery");
     await tween(1700, function (k) { place(road, ease(k)); });
     road.classList.add("done"); stops[2].classList.add("done");
-    addLine(clock(2), "Delivered");
+    addLine(clock(3), "Delivered");
 
     var value = await n;
     if (value) {
       countEl.innerHTML = "Package no. <strong></strong> delivered to this site";
-      countEl.querySelector("strong").textContent = value.toLocaleString("en").replace(/,/g, " ");
+      countEl.querySelector("strong").textContent = fmt(value);
     } else {
       countEl.textContent = "Your package has been delivered";
     }
@@ -106,12 +134,19 @@
   }
 
   again.addEventListener("click", run);
+  openBtn.addEventListener("click", function () {
+    openBtn.hidden = true;
+    sofar.hidden = true;
+    openBtn.setAttribute("aria-expanded", "true");
+    body.hidden = false;
+    run();
+  });
   reset();
 
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) { io.disconnect(); run(); }
-    }, { threshold: .4 });
-    io.observe(root);
-  } else run();
+  var seen = false;
+  try { seen = sessionStorage.getItem("pk-seen") === "1"; } catch (e) {}
+  ask("get").then(function (v) {
+    if (v) sofar.textContent = fmt(v) + (v === 1 ? " package" : " packages") + " delivered so far";
+  });
+  if (seen) openBtn.textContent = "Track my package";
 })();
