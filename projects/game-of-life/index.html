@@ -1,0 +1,156 @@
+---
+layout: project
+title: Game of Life
+description: "Conway's Game of Life built from cells, a grid and a world, with tests for each part. Runs in the browser too."
+---
+<style>
+  .life { margin: 14px 0 6px; }
+  .life canvas {
+    display: block; width: 100%; height: auto; background: #fff; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 12px; touch-action: manipulation;
+  }
+  .life .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 0; }
+  .life .bar .btn-row { margin: 0; }
+  .life .count { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; margin-left: auto; }
+</style>
+
+  <header class="page-head">
+    <h1>Game of Life</h1>
+    <p class="context">Conway's cellular automaton, written in Python</p>
+    <p class="lede">A grid of cells that are either alive or dead. Every generation each cell looks at its eight neighbours and lives, dies or comes alive from three simple rules. Out of that you get patterns that move, blink and grow.</p>
+    <div class="facts">
+      <div><span>Built with</span><strong>Python</strong></div>
+      <div><span>Tests</span><strong>One test file per class</strong></div>
+      <div><span>Code</span><strong><a href="https://github.com/mbilal1005/Game-of-life">GitHub</a></strong></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="try-h">
+    <h2 id="try-h">Try it</h2>
+    <p>Press Start to let it run, or Step to go one generation at a time. Click a cell to bring it to life or kill it.</p>
+    <div class="life">
+      <canvas id="board" width="960" height="560" aria-label="Game of Life board"></canvas>
+      <div class="bar">
+        <div class="btn-row">
+          <button type="button" class="btn primary" id="play">Start</button>
+          <button type="button" class="btn" id="step">Step</button>
+          <button type="button" class="btn" id="random">New random grid</button>
+          <button type="button" class="btn" id="clear">Clear</button>
+        </div>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+    </div>
+    <p class="note">This is a JavaScript copy of the same rules so it can run here. The original prints each generation to the terminal.</p>
+  </section>
+
+  <section aria-labelledby="rules-h">
+    <h2 id="rules-h">The rules</h2>
+    <ol class="flow">
+      <li>A living cell with fewer than two living neighbours dies.</li>
+      <li>A living cell with more than three living neighbours dies.</li>
+      <li>A dead cell with exactly three living neighbours comes alive.</li>
+    </ol>
+    <p>Everything else stays as it is. The edges don't wrap around, so a cell in the corner only has three neighbours.</p>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How it's built</h2>
+    <p>The program is split into three classes that each do one thing.</p>
+    <ol class="flow">
+      <li><strong>Celle.</strong> Knows if it is alive, keeps a list of its neighbours and counts how many of them are alive.</li>
+      <li><strong>Rutenett.</strong> Builds the grid, fills it with random cells and connects every cell to the neighbours around it.</li>
+      <li><strong>Verden.</strong> Runs the generations and prints the grid with the generation number and how many cells are alive.</li>
+    </ol>
+    <p>An update happens in two passes. First every cell counts its living neighbours, then every cell updates its status. If you did both in one pass, cells early in the grid would change before their neighbours had counted them, and the result would be wrong.</p>
+  </section>
+
+  <div class="next">
+    <a href="../tsp-genetic-algorithm/">Previous: Travelling salesman</a>
+    <a href="/projects/">All projects</a>
+  </div>
+
+<script>
+(function () {
+  var ROWS = 35, COLS = 60;
+  var canvas = document.getElementById("board");
+  var ctx = canvas.getContext("2d");
+  var cell = canvas.width / COLS;
+  var grid, gen, timer = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function empty() {
+    var g = [];
+    for (var r = 0; r < ROWS; r++) g.push(new Array(COLS).fill(false));
+    return g;
+  }
+
+  function random() {
+    grid = empty();
+    for (var r = 0; r < ROWS; r++)
+      for (var c = 0; c < COLS; c++) grid[r][c] = Math.floor(Math.random() * 3) === 0;
+    gen = 0;
+    draw();
+  }
+
+  function neighbours(r, c) {
+    var n = 0;
+    for (var dr = -1; dr <= 1; dr++)
+      for (var dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        var rr = r + dr, cc = c + dc;
+        if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && grid[rr][cc]) n++;
+      }
+    return n;
+  }
+
+  function step() {
+    var counts = grid.map(function (row, r) { return row.map(function (_, c) { return neighbours(r, c); }); });
+    for (var r = 0; r < ROWS; r++)
+      for (var c = 0; c < COLS; c++) {
+        var n = counts[r][c];
+        if (grid[r][c] && (n < 2 || n > 3)) grid[r][c] = false;
+        else if (!grid[r][c] && n === 3) grid[r][c] = true;
+      }
+    gen++;
+    draw();
+  }
+
+  function draw() {
+    var css = getComputedStyle(document.documentElement);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "#EEF2F8";
+    ctx.lineWidth = 1;
+    for (var c = 1; c < COLS; c++) { ctx.beginPath(); ctx.moveTo(c * cell + .5, 0); ctx.lineTo(c * cell + .5, canvas.height); ctx.stroke(); }
+    for (var r = 1; r < ROWS; r++) { ctx.beginPath(); ctx.moveTo(0, r * cell + .5); ctx.lineTo(canvas.width, r * cell + .5); ctx.stroke(); }
+    ctx.fillStyle = css.getPropertyValue("--blue").trim() || "#1F4B8E";
+    var alive = 0;
+    for (r = 0; r < ROWS; r++)
+      for (c = 0; c < COLS; c++)
+        if (grid[r][c]) { alive++; ctx.fillRect(c * cell + 2, r * cell + 2, cell - 3, cell - 3); }
+    $("count").textContent = "Generation " + gen + " | " + alive + " alive";
+  }
+
+  function stop() { clearInterval(timer); timer = null; $("play").textContent = "Start"; }
+
+  $("play").addEventListener("click", function () {
+    if (timer) return stop();
+    timer = setInterval(step, 120);
+    $("play").textContent = "Pause";
+  });
+  $("step").addEventListener("click", function () { stop(); step(); });
+  $("random").addEventListener("click", function () { stop(); random(); });
+  $("clear").addEventListener("click", function () { stop(); grid = empty(); gen = 0; draw(); });
+
+  canvas.addEventListener("click", function (e) {
+    var box = canvas.getBoundingClientRect();
+    var c = Math.floor((e.clientX - box.left) / box.width * COLS);
+    var r = Math.floor((e.clientY - box.top) / box.height * ROWS);
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return;
+    grid[r][c] = !grid[r][c];
+    draw();
+  });
+
+  random();
+})();
+</script>
