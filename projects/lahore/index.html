@@ -1,0 +1,66 @@
+---
+layout: project
+title: Visit Lahore
+description: "A multi-page tourist guide for Lahore built with plain HTML, CSS and JavaScript. Screenshots of the pages."
+---
+<style>
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0 0; }
+  .shots figure { margin: 0; }
+  .shots a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+  .shots a:hover { border-color: #C9D8F0; }
+  .shots img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border: 0; border-radius: 0; }
+  .shots figcaption { margin-top: 8px; }
+  @media (max-width: 600px) { .shots { grid-template-columns: 1fr; } }
+</style>
+
+  <header class="page-head">
+    <h1>Visit Lahore</h1>
+    <p class="context">Tourist guide website, spring 2023</p>
+    <p class="lede">A tourist guide for Lahore in Pakistan. It has a video on the front page and its own pages for attractions, restaurants, cafés, shopping, hotels, cinemas and events, plus a blog and a booking form.</p>
+    <div class="facts">
+      <div><span>Built with</span><strong>HTML, CSS, JavaScript</strong></div>
+      <div><span>Pages</span><strong>14</strong></div>
+      <div><span>Code</span><strong><a href="https://github.com/mbilal1005/Lahore-tourist-website">GitHub</a></strong></div>
+    </div>
+  </header>
+
+  <section aria-labelledby="shots-h">
+    <h2 id="shots-h">Screenshots</h2>
+    <p>Click a picture to see it in full size.</p>
+    <div class="shots">
+      <figure>
+        <a href="home.jpg"><img src="home.jpg" alt="Front page with a drone video of Lahore behind the title" width="1280" height="800" loading="lazy"></a>
+        <figcaption>The front page. A drone video of the old city plays behind the title.</figcaption>
+      </figure>
+      <figure>
+        <a href="attractions.jpg"><img src="attractions.jpg" alt="Attractions page with Badshahi Mosque at the top" width="1280" height="800" loading="lazy"></a>
+        <figcaption>Every section has its own page with a large picture at the top.</figcaption>
+      </figure>
+      <figure>
+        <a href="attractions-list.jpg"><img src="attractions-list.jpg" alt="Cards for Badshahi Mosque, Lahore Fort and the army museum" width="1120" height="700" loading="lazy"></a>
+        <figcaption>Places to see are shown as cards with a picture and a short text.</figcaption>
+      </figure>
+      <figure>
+        <a href="hotels.jpg"><img src="hotels.jpg" alt="Cards for hotels in Lahore" width="1120" height="700" loading="lazy"></a>
+        <figcaption>The hotel page uses the same cards.</figcaption>
+      </figure>
+      <figure>
+        <a href="cinemas.jpg"><img src="cinemas.jpg" alt="Article about the top cinemas in Lahore" width="1280" height="800" loading="lazy"></a>
+        <figcaption>One of the blog posts, about cinemas in Lahore.</figcaption>
+      </figure>
+      <figure>
+        <a href="blog.jpg"><img src="blog.jpg" alt="Blog overview with cards for cinemas, desserts and burgers" width="1120" height="700" loading="lazy"></a>
+        <figcaption>The blog lists all the posts.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="how-h">
+    <h2 id="how-h">How it's built</h2>
+    <p>Everything is plain HTML and CSS with a little JavaScript, and no framework. All pages share one stylesheet and the same menu, with dropdowns for Explore, Food &amp; Drinks and Information. The video on the front page is a muted <code>&lt;video&gt;</code> that loops behind the title.</p>
+  </section>
+
+  <div class="next">
+    <a href="../pizza-restaurant/">Previous: Pizza restaurant</a>
+    <a href="/projects/">All projects</a>
+  </div>
