@@ -5,6 +5,25 @@
   var air = $("pk-air"), road = $("pk-road"), box = $("pk-box"), stamp = $("pk-stamp");
   var track = $("pk-track"), countEl = $("pk-count"), again = $("pk-again");
   var openBtn = $("pk-open"), body = $("pk-body"), sofar = $("pk-sofar"), scan = $("pk-scan");
+  var ORIGINS = [
+    { city: "Shenzhen", by: "flight" }, { city: "Guangzhou", by: "flight" },
+    { city: "Yiwu", by: "flight" }, { city: "Hong Kong", by: "flight" },
+    { city: "Seoul", by: "flight" }, { city: "Istanbul", by: "flight" },
+    { city: "Venlo", by: "truck" }, { city: "Amsterdam", by: "flight" },
+    { city: "Leipzig", by: "flight" }, { city: "Berlin", by: "truck" },
+    { city: "Hamburg", by: "ferry" }, { city: "Jönköping", by: "truck" },
+    { city: "Malmö", by: "truck" }, { city: "London", by: "flight" }
+  ];
+  var from = null;
+
+  function pickOrigin() {
+    var next;
+    do { next = ORIGINS[Math.floor(Math.random() * ORIGINS.length)]; } while (from && next.city === from.city);
+    from = next;
+    $("pk-from").textContent = from.city;
+    $("pk-from-intro").textContent = from.city;
+  }
+
   var CONTENTS = [
     "a chess clock", "two phone cases", "a mechanical keyboard", "one pair of socks",
     "a Rubik's cube", "a USB-C cable (another one)", "a mousepad with a cat on it",
@@ -13,7 +32,7 @@
   var COUNTER = "https://abacus.jasoncameron.dev";
   var NS = "bilalhussain-no", KEY = "packages";
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var playing = false;
+  var playing = false, sent = false;
 
   function clock(offsetMin) {
     var d = new Date(Date.now() + offsetMin * 60000);
@@ -85,13 +104,15 @@
     playing = true;
     again.hidden = true;
     countEl.textContent = "";
+    if (sent) pickOrigin();
+    sent = true;
     reset();
     var n = ask("hit");
 
     stops[0].classList.add("done");
-    addLine(clock(0), "Picked up in Shenzhen");
+    addLine(clock(0), "Picked up in " + from.city);
     await pause(500);
-    addLine(clock(0), "On a flight to Norway");
+    addLine(clock(0), "On a " + from.by + " to Norway");
     await tween(2200, function (k) { place(air, ease(k)); });
     air.classList.add("done"); stops[1].classList.add("done");
 
@@ -132,6 +153,7 @@
     playing = false;
   }
 
+  pickOrigin();
   again.addEventListener("click", run);
   openBtn.addEventListener("click", function () {
     openBtn.hidden = true;
