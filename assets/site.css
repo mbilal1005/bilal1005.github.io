@@ -214,6 +214,29 @@ p code, li code, td code { font-size: 0.9em; background: #fff; padding: 1px 5px;
 .form-status.err { color: #B42318; }
 .elsewhere { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 12px 0 0; }
 
+/* Package through customs */
+.parcel-intro { color: var(--muted); margin: 0 0 6px; max-width: 40em; }
+.route { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 14px; margin: 14px 0 0; }
+.route svg { display: block; width: 100%; height: auto; overflow: visible; }
+.route .leg { fill: none; stroke: #C9D8F0; stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }
+.route .leg.done { stroke: var(--blue); }
+.route .stop { fill: #fff; stroke: #C9D8F0; stroke-width: 3; }
+.route .stop.done { stroke: var(--blue); fill: var(--blue); }
+#pk-box rect { fill: #D9A066; stroke: #9C6B3C; stroke-width: 2; }
+#pk-box path { fill: none; stroke: #9C6B3C; stroke-width: 2; }
+#pk-stamp { opacity: 0; }
+#pk-stamp rect { fill: none; stroke: var(--ember); stroke-width: 3; }
+#pk-stamp text { fill: var(--ember); font-family: "Permanent Marker", cursive; font-size: 20px; letter-spacing: 1px; }
+.stops { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.stops span:nth-child(2) { text-align: center; }
+.stops span:last-child { text-align: right; }
+.track { list-style: none; padding: 0; margin: 14px 0 0; font-size: 15px; }
+.track li { display: flex; gap: 14px; padding: 4px 0; }
+.track time { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 3.2em; }
+.parcel-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 10px 0 0; }
+.parcel-count { margin: 0; font-weight: 500; }
+.parcel-count strong { font-family: "Permanent Marker", cursive; font-weight: 400; color: var(--blue); font-size: 22px; }
+
 /* Daily puzzle */
 .puzzle { display: grid; grid-template-columns: minmax(0, 360px) 1fr; gap: 28px; align-items: start; }
 .board {

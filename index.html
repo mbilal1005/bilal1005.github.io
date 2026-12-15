@@ -1,6 +1,7 @@
 ---
 layout: default
 scripts:
+  - /assets/js/parcel.js
   - /assets/js/puzzle.js
 ---
 <main>
@@ -18,6 +19,40 @@ scripts:
     <img src="/photo.jpg" alt="Bilal Hussain" width="280" height="280">
   </div>
 </header>
+
+<div class="wide">
+  <section aria-labelledby="pk-h" class="parcel" id="parcel">
+    <h2 id="pk-h">Your package</h2>
+    <p class="parcel-intro">I work part time as a customs officer, so every visitor gets a package sent through customs. Yours is on its way.</p>
+    <div class="route">
+      <svg viewBox="0 0 640 120" aria-hidden="true">
+        <path id="pk-air" class="leg" d="M40 86 Q 180 -6 320 86"/>
+        <path id="pk-road" class="leg road" d="M320 86 L 600 86"/>
+        <circle class="stop" cx="40" cy="86" r="7"/>
+        <circle class="stop" id="pk-customs" cx="320" cy="86" r="7"/>
+        <circle class="stop" id="pk-home" cx="600" cy="86" r="7"/>
+        <g id="pk-box">
+          <rect x="-13" y="-25" width="26" height="22" rx="3"/>
+          <path d="M-13 -17 H13 M0 -25 V-3"/>
+        </g>
+        <g id="pk-stamp" transform="translate(320 40) rotate(-8)">
+          <rect x="-50" y="-16" width="100" height="32" rx="5"/>
+          <text y="7" text-anchor="middle">CLEARED</text>
+        </g>
+      </svg>
+      <div class="stops">
+        <span>Shenzhen</span>
+        <span>Customs, Oslo</span>
+        <span>bilalhussain.no</span>
+      </div>
+    </div>
+    <ol class="track" id="pk-track" aria-live="polite"></ol>
+    <div class="parcel-foot">
+      <p class="parcel-count" id="pk-count"></p>
+      <button type="button" class="btn" id="pk-again" hidden>Send it again</button>
+    </div>
+  </section>
+</div>
 
 <div class="wide">
   <section aria-labelledby="pz-h">
